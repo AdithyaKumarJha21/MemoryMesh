@@ -277,6 +277,116 @@ class ResolutionExecutor:
         decision = self._new_decision(proposal, request.approval_id, approval.rationale)
         return self._finish(request, payload, proposal, decision, previous, {"memory_id": incoming.id, "status": MemoryStatus.REJECTED.value, "action": proposal.action.value})
 
+    def _canonical_pair(self, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        target = self.session.get(Memory, proposal.target_memory_ids[0])
+        if incoming.status != MemoryStatus.PENDING_VERIFICATION or target.status != MemoryStatus.ACTIVE:
+            return None, None, "CANONICAL_MEMORY_NOT_ELIGIBLE"
+        if incoming.entity_id != target.entity_id or self.properties.key(incoming) != self.properties.key(target) or incoming.object_value != target.object_value:
+            return None, None, "MODIFICATION_SCOPE_MISMATCH"
+        return incoming, target, None
+
+    @staticmethod
+    def _context_key(context):
+        return ";".join(f"{key}={value}" for key, value in sorted(context.items()))
+
+    def _context_refinement_safe(self, incoming, target, refined_context):
+        if not isinstance(refined_context, dict) or not refined_context:
+            return False
+        if any(refined_context.get(key) != value for key, value in (target.context_json or {}).items()):
+            return False
+        candidates = self.session.query(Memory).filter(
+            Memory.workspace_id == target.workspace_id, Memory.entity_id == target.entity_id,
+            Memory.status.in_([MemoryStatus.ACTIVE, MemoryStatus.SCHEDULED]),
+            Memory.id.notin_([incoming.id, target.id]),
+        ).all()
+        for candidate in candidates:
+            if self.properties.key(candidate) != self.properties.key(target) or candidate.object_value == target.object_value:
+                continue
+            other = candidate.context_json or {}
+            shared = set(refined_context) & set(other)
+            if not (refined_context and other and any(refined_context[key] != other[key] for key in shared)):
+                return False
+        return True
+
+    def _execute_modify(self, request, payload, proposal):
+        incoming, target, error = self._canonical_pair(proposal)
+        if error:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, error)
+        allowed_metadata = {"correction_note", "context_note", "operator_note"}
+        fields, changes = set(), {}
+        for change in proposal.changes:
+            if change.field in fields:
+                return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "DUPLICATE_MODIFICATION_FIELD")
+            fields.add(change.field)
+            if change.field == "context_json":
+                if change.expected != target.context_json or not self._context_refinement_safe(incoming, target, change.replacement):
+                    return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "UNSAFE_CONTEXT_REFINEMENT")
+                changes[change.field] = dict(change.replacement)
+            elif change.field == "additional_metadata":
+                if change.expected != target.additional_metadata or not isinstance(change.replacement, dict) or not change.replacement:
+                    return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INVALID_METADATA_REFINEMENT")
+                if not set(change.replacement).issubset(allowed_metadata):
+                    return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "PROTECTED_METADATA_FIELD")
+                changes[change.field] = dict(change.replacement)
+            elif change.field == "object_type":
+                if (
+                    change.expected != target.object_type
+                    or not isinstance(change.replacement, str)
+                    or not change.replacement.strip()
+                    or len(change.replacement.strip()) > 64
+                    or any(character.isspace() for character in change.replacement.strip())
+                    or change.replacement.strip().casefold() == (target.object_value or "").casefold()
+                ):
+                    return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INVALID_OBJECT_TYPE_REFINEMENT")
+                changes[change.field] = change.replacement.strip()
+            else:
+                return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "UNAUTHORIZED_MODIFICATION_FIELD")
+        previous = self._snapshot(target)
+        if "context_json" in changes:
+            target.context_json = changes["context_json"]
+            target.context_key = self._context_key(target.context_json)
+        if "additional_metadata" in changes:
+            metadata = dict(target.additional_metadata or {})
+            metadata.update(changes["additional_metadata"])
+            target.additional_metadata = metadata
+        if "object_type" in changes:
+            target.object_type = changes["object_type"]
+        if "context_json" in changes or "object_type" in changes:
+            target.embedding_vector = None
+            target.embedding_model = None
+            target.embedding_dimension = None
+        target.version += 1
+        self.session.add(MemoryVersion(memory_id=target.id, version=target.version, status=target.status, snapshot=self._snapshot(target), reason="Authorized MODIFY refinement"))
+        relationship = self.session.query(MemoryRelationship).filter_by(source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.REFINES).one_or_none()
+        if relationship is None:
+            self.session.add(MemoryRelationship(source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.REFINES, relationship_origin="RESOLUTION_EXECUTOR", verification_status="APPROVED", metadata_json={"evidence_ids": proposal.evidence_ids}))
+        decision = self._new_decision(proposal, request.approval_id, "Authorized canonical refinement")
+        return self._finish(request, payload, proposal, decision, {"canonical": previous, "refinement": self._snapshot(incoming)}, {"action": proposal.action.value, "canonical_memory_id": target.id, "modified_fields": sorted(changes), "incoming_memory_id": incoming.id, "incoming_status": incoming.status.value})
+
+    def _equivalent_applicability(self, incoming, target):
+        if not incoming.context_json or not target.context_json or incoming.context_json != target.context_json:
+            return False
+        kinds = [self._boundary_kind(incoming, "valid_from_boundary"), self._boundary_kind(incoming, "valid_until_boundary"), self._boundary_kind(target, "valid_from_boundary"), self._boundary_kind(target, "valid_until_boundary")]
+        if BoundaryKind.UNKNOWN in kinds:
+            return False
+        return incoming.valid_from == target.valid_from and incoming.valid_until == target.valid_until and kinds[0] == kinds[2] and kinds[1] == kinds[3]
+
+    def _execute_merge_duplicate(self, request, payload, proposal):
+        incoming, target, error = self._canonical_pair(proposal)
+        if error:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "DUPLICATE_SCOPE_MISMATCH" if error == "MODIFICATION_SCOPE_MISMATCH" else error)
+        if not self._equivalent_applicability(incoming, target):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "EQUIVALENT_APPLICABILITY_NOT_ESTABLISHED")
+        previous = self._snapshot(target)
+        target.version += 1
+        self.session.add(MemoryVersion(memory_id=target.id, version=target.version, status=target.status, snapshot=self._snapshot(target), reason="Authorized duplicate evidence consolidation"))
+        relationship = self.session.query(MemoryRelationship).filter_by(source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.SUPPORTS).one_or_none()
+        if relationship is None:
+            self.session.add(MemoryRelationship(source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.SUPPORTS, relationship_origin="RESOLUTION_EXECUTOR", verification_status="APPROVED", metadata_json={"resolution": "MERGE_DUPLICATE", "evidence_ids": proposal.evidence_ids, "independent_corroboration": False}))
+        decision = self._new_decision(proposal, request.approval_id, "Authorized evidence-preserving duplicate consolidation")
+        return self._finish(request, payload, proposal, decision, {"canonical": previous, "duplicate": self._snapshot(incoming)}, {"action": proposal.action.value, "canonical_memory_id": target.id, "duplicate_memory_id": incoming.id, "duplicate_status": incoming.status.value, "evidence_ids": proposal.evidence_ids})
+
     def _replace_target(self, target, boundary, status, reason):
         previous = self._snapshot(target)
         metadata = dict(target.additional_metadata or {})
@@ -400,6 +510,18 @@ class ResolutionExecutor:
         if proposal.action == ResolutionAction.REPLACE:
             try:
                 return self._execute_replace(request, payload, row, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
+        if proposal.action == ResolutionAction.MODIFY:
+            try:
+                return self._execute_modify(request, payload, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
+        if proposal.action == ResolutionAction.MERGE_DUPLICATE:
+            try:
+                return self._execute_merge_duplicate(request, payload, proposal)
             except Exception:
                 self.session.rollback()
                 raise

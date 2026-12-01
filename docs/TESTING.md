@@ -8,6 +8,8 @@ Batch 08B-P3 adds migrated disposable-SQLite lifecycle integration tests. They v
 
 Batch 08B-P4 adds migrated replacement integration tests for exact half-open boundary behavior, original-start preservation, successor activation, adjacency/non-overlap, forward `SUPERSEDES`, evidence/history preservation, approval and legacy rejection, stale/context/workspace protection, future scheduling, late-historical refusal, replay, unrelated conflict preservation, competing stale attempts, rollback, and reopen persistence. Focused replacement/lifecycle/executor result: 32 passed; warnings are only the existing Alembic `path_separator` deprecations.
 
+Batch 08B-P5 adds migrated refinement/merge integration tests for all approved modification categories, protected/semantic/context refusal, canonical identity/history preservation, embedding invalidation, provenance links, equivalent merge, distinct/same-source evidence traceability, non-equivalent value/context/time refusal, authorization, staleness, replay, unrelated-conflict preservation, rollback, and reopen persistence. Focused P5 suite result: 44 passed; warnings are only the existing Alembic `path_separator` deprecations.
+
 Unit-test normalization, intervals, policy branches, source/evidence aggregation, repositories and graph derivation. Integration-test API/database transactions, restart behavior and real configured embedding/NLI adapters (with small licensed models only after Batch 02 verification). Use deterministic test doubles only for isolated failures.
 
 | P0 requirement | Acceptance tests |

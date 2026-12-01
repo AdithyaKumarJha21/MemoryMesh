@@ -8,6 +8,8 @@ Batch 08B-P3 fills three handlers within that same boundary. Lifecycle state, im
 
 Batch 08B-P4 adds a temporal replacement handler inside the same transaction. It refreshes the mutable predecessor/successor before mutation, rechecks expected version/status, then records both version snapshots, the directed relationship, decision/audit, and replay identity together.
 
+Batch 08B-P5 completes executor handler dispatch. Refinement and duplicate merge remain narrow operations inside the existing transaction: proposal allowlists and equivalence checks run before mutation; provenance is represented by existing directed relationships and JSON evidence IDs rather than a new evidence-copying store.
+
 Modular monolith: FastAPI exposes typed contracts; services own distinct rules; SQLite is the source of truth; adapters isolate models. Ingestion writes, query reads only. NetworkX is recreated from persistent entities and relationships, never independently authoritative.
 
 ```mermaid

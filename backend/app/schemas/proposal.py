@@ -69,6 +69,8 @@ class ExecutableProposal(BaseModel):
             raise ValueError("REPLACE requires one target and effective boundary")
         if self.action == ResolutionAction.MODIFY and not self.changes:
             raise ValueError("MODIFY requires allowlisted changes")
+        if self.action in {ResolutionAction.MODIFY, ResolutionAction.MERGE_DUPLICATE} and len(self.target_memory_ids) != 1:
+            raise ValueError(f"{self.action.value} requires one canonical target")
         if self.action in {ResolutionAction.REJECT, ResolutionAction.INSERT_NEW} and self.changes:
             raise ValueError("action cannot patch fields")
         if (

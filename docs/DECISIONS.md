@@ -6,6 +6,8 @@
 
 29. **Approved half-open succession (accepted):** REPLACE uses only an explicit approved effective boundary shared by the successor start and predecessor end. It never infers an end from ingestion time or null metadata. Future successors remain scheduled; ambiguous late historical transitions defer by failure rather than rewriting present authority.
 
+30. **Evidence-preserving refinement and duplicate policy (accepted):** MODIFY can only apply a named allowlist; MERGE_DUPLICATE keeps the duplicate and its evidence in place, linking it to canonical knowledge with non-independent provenance metadata. Neither operation creates a confidence score or deletes source history.
+
 26. **Trusted proposal boundary (accepted):** internal authorization input is not production authentication, source scoring, or automatic execution.
 
 25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.

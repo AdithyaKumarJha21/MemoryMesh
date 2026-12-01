@@ -12,6 +12,10 @@ Resolution execution now accepts only an execution ID, persisted proposal ID, ex
 
 `REPLACE` now applies an approved half-open temporal succession: the successor points to the prior memory with `SUPERSEDES`; the predecessor gains the exact verified end boundary and becomes `SUPERSEDED` once effective. Future successors are `SCHEDULED` while the predecessor remains active. Ambiguous legacy, historical, stale, cross-workspace, contextual, or overlapping-incompatible transitions are refused.
 
+## Batch 08B-P5 final handlers
+
+`MODIFY` makes only approved contextual, metadata-note, or object-type refinements to a canonical memory. `MERGE_DUPLICATE` preserves both facts and their evidence, keeping the duplicate pending and adding a provenance `SUPPORTS` link to the canonical memory. All seven resolution actions now have executor handlers; no public approval API, confidence scoring, or automatic planner-to-executor resolution is introduced.
+
 ## Batch 08A validation
 
 All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.

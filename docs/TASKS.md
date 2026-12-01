@@ -1,6 +1,6 @@
 # 15-Batch Roadmap
 
-Batch 08A final validation is complete. Batch 08B-P4 has persisted-proposal and trusted-approval execution plus `DEFER_FOR_REVIEW`, `INSERT_NEW`, `COEXIST`, `REJECT`, and temporal `REPLACE`. `MODIFY` and `MERGE_DUPLICATE` remain unimplemented.
+Batch 08A final validation is complete. Batch 08B-P5 implements persisted-proposal, trusted-approval execution for all seven resolution actions: `INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW`.
 
 Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offline CPU diagnostic passed; Batch 06B implemented read-only structured contradiction analysis. Batch 06C integration/persistence remains unimplemented.
 

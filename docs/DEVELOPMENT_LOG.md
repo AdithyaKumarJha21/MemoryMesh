@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08B-P5 refinement and duplicate merge
+
+Implemented the final executor handlers. MODIFY applies only approved context refinements, note metadata, or non-destructive object-type corrections to an active canonical memory; protected internal metadata and factual changes fail. Context/object-type changes invalidate stored embeddings. MERGE_DUPLICATE requires exact fact/context/temporal applicability and preserves both memory/evidence rows, linking duplicate to canonical through `SUPPORTS` metadata that explicitly rejects independent-corroboration inference. Both paths append decisions, affected records, audit events, durable executions, and required version snapshots atomically. Focused P5 executor/lifecycle suite: 44 passed, with only existing Alembic `path_separator` warnings.
+
 ## 2026-12-01 — Batch 08B-P4 temporal replacement
 
 Implemented transactional authorized `REPLACE`. It requires one matching predecessor, explicit identical context/property scope, a verified successor start/effective boundary, and explicit known/unbounded predecessor bounds. Current succession closes the predecessor at the boundary and marks it `SUPERSEDED`; future succession records the boundary but leaves predecessor `ACTIVE` and successor `SCHEDULED`. Historical, stale, workspace/context mismatched, legacy, malformed, and incompatible authority paths fail without mutation. Each success persists both version snapshots, forward `SUPERSEDES`, decision/affected records, audit, and execution replay identity. Focused replacement/lifecycle/executor suite: 32 passed, with only existing Alembic `path_separator` warnings.

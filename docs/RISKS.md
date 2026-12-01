@@ -4,7 +4,9 @@
 
 | Partial lifecycle implementation | High/known | Batch 08B-P3 implements `INSERT_NEW`, `COEXIST`, and `REJECT`; `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` remain intentionally unavailable |
 
-| Temporal replacement scope | Medium/known | Batch 08B-P4 supports one explicitly approved predecessor/successor transition only; ambiguous historical timelines and unknown/legacy bounds fail safely; `MODIFY` and duplicate merge remain unavailable |
+| Temporal replacement scope | Medium/known | REPLACE supports one explicitly approved predecessor/successor transition only; ambiguous historical timelines and unknown/legacy bounds fail safely |
+
+| Refinement/merge policy scope | Medium/known | Batch 08B-P5 uses a small metadata/refinement allowlist and exact duplicate applicability; broader provenance, confidence, evidence aggregation, and automatic-resolution policy remain deferred |
 
 | Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
 

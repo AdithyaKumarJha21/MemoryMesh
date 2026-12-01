@@ -183,11 +183,13 @@ def test_legacy_temporal_replace_cannot_execute(database):
     assert counts(session) == (0, 0, 0)
 
 
-def test_valid_authorized_unsupported_handler_has_no_mutation(database):
+def test_invalid_authorized_modify_has_no_mutation(database):
     session, _ = database
-    item = proposal(ResolutionAction.MODIFY); row, approval_id = persist(session, item, approval=True)
+    item = proposal(ResolutionAction.MODIFY)
+    item.changes[0].expected = "unexpected"
+    row, approval_id = persist(session, item, approval=True)
     result = ResolutionExecutor(session).execute(request(item, row, approval_id))
-    assert result.status == ExecutionStatus.FAILED and result.reason_codes == ["HANDLER_NOT_IMPLEMENTED"]
+    assert result.status == ExecutionStatus.PRECONDITION_FAILED and result.reason_codes == ["INVALID_OBJECT_TYPE_REFINEMENT"]
     assert counts(session) == (0, 0, 0)
     assert session.get(Memory, "incoming").status == MemoryStatus.PENDING_VERIFICATION
 
