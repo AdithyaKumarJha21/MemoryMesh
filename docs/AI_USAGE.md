@@ -9,3 +9,7 @@ ChatGPT/Codex assisted repository setup, dependency installation, FastAPI/React 
 ## Batch 03
 
 ChatGPT/Codex assisted the SQLAlchemy schema, Alembic setup, repositories, persistence fixtures, tests, and documentation. Fixture statuses and relationships were supplied manually for storage testing; no AI inference or automated resolution was implemented.
+
+## Batch 06C
+
+ChatGPT/Codex assisted integration of existing local models and persistence components, rollback-focused tests, a disposable diagnostic, and documentation. Reported model outputs and test results are from executed local commands; no external or paid AI service was used.

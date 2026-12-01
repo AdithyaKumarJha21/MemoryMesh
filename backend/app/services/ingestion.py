@@ -41,7 +41,7 @@ class RuleBasedFactExtractor:
         return result
 
 class IngestionService:
-    def __init__(self, session: Session): self.session=session; self.extractor=RuleBasedFactExtractor()
+    def __init__(self, session: Session, failure_hook=None): self.session=session; self.extractor=RuleBasedFactExtractor(); self.failure_hook=failure_hook
     def preview(self, statement: str, context: dict | None=None) -> ExtractedFact: return self.extractor.preview(statement, context)
     def ingest(self, statement: str, source_name: str, *, context: dict | None=None, idempotency_key: str | None=None, workspace_id: str="default", structured: dict | None=None) -> tuple[Memory | None, bool, ExtractedFact]:
         fact=self.preview(statement, context)
@@ -60,6 +60,10 @@ class IngestionService:
         if not source: source=Source(name=source_name,source_type=SourceType.USER_INPUT); self.session.add(source); self.session.flush()
         context_key="|".join(f"{k}={v}" for k,v in sorted(fact.context.items()))
         memory=Memory(entity_id=entity.id,workspace_id=workspace_id,raw_statement=statement,normalized_statement=normalized(statement),predicate=fact.predicate,object_value=fact.object_value,context_json=fact.context,context_key=context_key,status=MemoryStatus.PENDING_VERIFICATION,valid_from=fact.valid_from,valid_until=fact.valid_until,additional_metadata={"change_intent":fact.intent,"extraction_quality":fact.quality} )
-        self.session.add(memory); self.session.flush(); self.session.add_all([Evidence(memory_id=memory.id,source_id=source.id,evidence_text=statement),MemoryVersion(memory_id=memory.id,version=1,status=MemoryStatus.PENDING_VERIFICATION,snapshot={"raw_statement":statement}),AuditEvent(event_type=AuditEventType.MEMORY_CREATED,entity_type="memory",entity_id=memory.id,action="INGEST_PENDING")]);
-        if idempotency_key: self.session.add(IngestionRequest(workspace_id=workspace_id,idempotency_key=idempotency_key,payload_hash=payload_hash,memory_id=memory.id))
-        self.session.commit(); return memory,False,fact
+        try:
+            self.session.add(memory); self.session.flush(); self.session.add_all([Evidence(memory_id=memory.id,source_id=source.id,evidence_text=statement),MemoryVersion(memory_id=memory.id,version=1,status=MemoryStatus.PENDING_VERIFICATION,snapshot={"raw_statement":statement}),AuditEvent(event_type=AuditEventType.MEMORY_CREATED,entity_type="memory",entity_id=memory.id,action="INGEST_PENDING")]);
+            if idempotency_key: self.session.add(IngestionRequest(workspace_id=workspace_id,idempotency_key=idempotency_key,payload_hash=payload_hash,memory_id=memory.id))
+            if self.failure_hook: self.failure_hook()
+            self.session.commit(); return memory,False,fact
+        except Exception:
+            self.session.rollback(); raise

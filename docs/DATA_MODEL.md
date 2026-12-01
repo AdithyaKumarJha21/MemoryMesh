@@ -32,3 +32,6 @@ erDiagram
   MEMORY ||--o{ CONFLICT : participant
   MEMORY ||--o{ RESOLUTION_DECISION : incoming
 ```
+# Batch 06C conflict evidence
+
+`conflicts.metadata_json` stores the typed comparison result serialized in JSON mode, including structured relationships, property semantics, NLI outputs or explicit `NOT_RUN`/`UNAVAILABLE`, reasons, explanation, policy version, and detection time. Canonical pair ordering plus `(memory_a_id, memory_b_id, conflict_status)` uniqueness prevents duplicate unresolved records.

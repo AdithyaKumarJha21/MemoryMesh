@@ -26,4 +26,6 @@ Components: input/API validates boundaries; ingestion orchestrates writes; extra
 
 Batch 06B adds `services/contradiction/nli.py` (lazy, locked CPU model adapter) and `services/contradiction/engine.py` (pure read-only policy). `schemas/contradiction.py` holds inspectable typed predictions and comparison results. The adapter uses the ignored project `model_cache/hub` cache, pinned revision, `trust_remote_code=False`, and local-only inference by default.
 
+Batch 06C adds a synchronous application service between committed ingestion and conflict persistence. It uses the existing candidate service, then writes conflict/evidence/audit rows in one short transaction after model inference completes.
+
 Target layout is deliberately deferred until Batch 02: `backend/app/{api,core,db,models,schemas,services,adapters,repositories}`, `frontend/src`, `data/{demo,evaluation}`, `evaluation`, `scripts`, `docs`. Mermaid source is documentation, not a deployed graph.

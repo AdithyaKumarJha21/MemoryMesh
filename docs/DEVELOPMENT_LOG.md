@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 06C
+
+Integrated persisted pending-memory ingestion, MiniLM candidate retrieval, hybrid comparison, and conflict persistence. Definite contradictions create `OPEN` records; potential conflicts create `UNDER_REVIEW` records; all others create none. Evidence is JSON-safe metadata. Re-analysis and idempotent ingestion are persistence-safe. Focused integration tests injected failures after conflict writes and during ingestion and verified fresh-session rollback integrity; no lifecycle state is changed.
+
 ## 2026-12-01 — Batch 06B
 
 Implemented a lazy, thread-safe, local-only CPU NLI adapter with pinned revision, verified label map, finite-score validation, typed predictions, and explicit unavailable errors. Added a read-only hybrid engine with cardinality registry, language-qualified runtime slots, entity/property/context/half-open interval gates, bidirectional NLI for equivalent claims, and rule/model disagreement recording. `scripts/check_contradiction.py` executed twelve scenarios; all expected classifications matched. The real raw runtime/cafeteria model result was contradiction 0.9991632699966431, but the hybrid result was `UNRELATED` because the predicates are independent. No memory status, validity, conflict, or decision rows are written.

@@ -4,6 +4,8 @@ Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offl
 
 Batch 06B implements the read-only hybrid classifier and diagnostic. Batch 06C remains required for ingestion integration, conflict persistence, and any lifecycle policy; none was implemented here.
 
+Batch 06C integrates ingestion, candidate retrieval, analysis, conflict evidence persistence, idempotent replay safety, and rollback checks. Lifecycle resolution remains out of scope and Batch 07 has not started.
+
 | Batch | Objective/deliverables | Dependencies/testing | Status/risk/evidence |
 |---|---|---|---|
 | 01 | Specification and instructions | document consistency review | COMPLETE; scope risk; docs |

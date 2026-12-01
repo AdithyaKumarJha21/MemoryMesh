@@ -1,5 +1,7 @@
 # Architecture Decisions
 
+24. **Conflict persistence before resolution (accepted):** Batch 06C writes explainable open/review conflicts for canonical memory pairs only. It records detection evidence but makes no automatic resolution or lifecycle decision.
+
 23. **Structured gates before NLI (accepted):** NLI cannot turn different entities, independent properties, disjoint contexts, or non-overlapping intervals into a direct contradiction. Runtime versions are language-qualified slots; unrecognized predicates remain cardinality-unknown and conservative.
 
 22. **Pinned local NLI diagnostic (accepted):** validate `cross-encoder/nli-deberta-v3-small` revision `fa2804872c3b4bd748f38c0185cc85775361e735` only through a CPU, `trust_remote_code=False`, `local_files_only=True` diagnostic. This confirms availability and label order; it does not yet authorize or implement contradiction resolution.

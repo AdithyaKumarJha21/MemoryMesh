@@ -70,3 +70,29 @@ class ComparisonResult(BaseModel):
     requires_review: bool = False
     warnings: list[str] = Field(default_factory=list)
     policy_version: str = "contradiction-v1"
+
+
+class AnalysisStatus(StrEnum):
+    COMPLETE = "COMPLETE"
+    DEGRADED = "DEGRADED"
+    FAILED = "FAILED"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+
+
+class IntegratedAnalysisResult(BaseModel):
+    memory_id: str | None = None
+    ingestion_succeeded: bool
+    replayed: bool = False
+    extraction_warnings: list[str] = Field(default_factory=list)
+    embedding_available: bool = False
+    candidate_count: int = 0
+    analyzed_candidate_count: int = 0
+    comparisons: list[ComparisonResult] = Field(default_factory=list)
+    persisted_conflict_ids: list[str] = Field(default_factory=list)
+    definite_contradiction_count: int = 0
+    potential_conflict_count: int = 0
+    review_required_count: int = 0
+    analysis_status: AnalysisStatus
+    warnings: list[str] = Field(default_factory=list)
+    policy_version: str = "conflict-persistence-v1"
+    correlation_id: str | None = None
