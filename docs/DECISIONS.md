@@ -20,3 +20,4 @@
 18. **Deterministic ingestion first (accepted):** Batch 04 uses narrow, documented regex patterns and structured fields; no paid LLM or NLI is required.
 19. **Pending-verification ingestion (accepted):** accepted external claims always begin `PENDING_VERIFICATION`; change intent is metadata only.
 20. **Idempotency key in ingestion metadata (accepted):** an exact request key replays its existing memory; this is not semantic duplicate detection.
+21. **MiniLM candidate embeddings (accepted):** use `all-MiniLM-L6-v2` lazily on CPU with normalized vectors; similarity retrieves candidates only and never decides lifecycle outcomes.

@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 05
+
+Added a lazy CPU MiniLM embedding adapter, finite-vector cosine validation, deterministic embedding text, persisted vector metadata, and hybrid structured/semantic candidate pooling. Real offline cached MiniLM diagnostic ran: dimension 384; paraphrase similarity 0.9317087783680394; different Python version 0.9637156473531915; unrelated cafeteria statement 0.03345661016435115. The high version similarity is recorded as a retrieval signal, not a duplicate or contradiction decision. Backend suite: 12 passed. NLI remains unavailable.
+
 ## 2026-12-01 — Batch 04
 
 Implemented an internal deterministic runtime-version ingestion service and preview. Supported claims preserve raw text, normalize entity keys, retain version strings, extract supported environment/date metadata, link source/evidence/history/audit records, and persist only pending-verification candidates. Unsupported and negated claims require review without writes. Exact idempotency-key replay was validated. Full backend suite: 11 passed. No NLI, semantic retrieval, duplicate merge, contradiction detection, or automatic resolution was implemented.
