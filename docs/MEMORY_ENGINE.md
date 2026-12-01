@@ -4,6 +4,12 @@
 
 `INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW` are proposal paths. Trusted authorization is an internal testable service boundary; ordinary ingestion cannot self-authorize. Explicit unbounded validity differs from unknown validity, and no planner proposal mutates storage.
 
+## Batch 08B-P2 persisted execution boundary
+
+`ResolutionExecutor` accepts an identity-only `ExecutionRequest`: `execution_id`, `proposal_id`, `expected_proposal_fingerprint`, and optional `approval_id`. It reloads the immutable typed `ExecutableProposal` from `resolution_proposals` and recomputes its canonical fingerprint. The request cannot supply action, target records, patches, versions, or lifecycle instructions.
+
+All non-defer actions require an eligible persisted trusted approval matching the proposal action, workspace, incoming/target memories, evidence references, and fingerprint. `DEFER_FOR_REVIEW` is permitted without approval because it is non-authoritative. The executor checks current memory versions, statuses, persisted temporal metadata, evidence applicability, and conflict state immediately before dispatch. Legacy null boundary metadata blocks a `REPLACE`; it is never inferred as open-ended validity. Only defer creates a decision, audit event, and durable execution replay record. The other six validated actions remain explicitly unimplemented and do not mutate storage.
+
 ## Batch 06B contradiction analysis
 
 The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.

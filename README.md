@@ -1,5 +1,9 @@
 # MemoryMesh
 
+## Batch 08B-P2 executor foundation
+
+Resolution execution now accepts only an execution ID, persisted proposal ID, expected proposal fingerprint, and (for authoritative actions) persisted approval ID. The executor reloads and validates the durable proposal, approval, evidence, scope, versions, lifecycle state, and temporal preconditions. `DEFER_FOR_REVIEW` is the only implemented handler; the other six actions return `HANDLER_NOT_IMPLEMENTED` after validation and make no lifecycle changes.
+
 ## Batch 08A validation
 
 All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.

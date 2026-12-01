@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08B-P2 executor integration
+
+Integrated `ResolutionExecutor` with persisted, fingerprint-validated executable proposals and durable trusted approvals. Requests are identity-only; the executor revalidates workspace, target/incoming identities, evidence applicability, versions, statuses, temporal expectations, conflicts, and approval eligibility before dispatch. `DEFER_FOR_REVIEW` remains the sole implemented handler. The other six actions return an explicit unimplemented result after validation and leave storage unchanged. Migrated disposable-SQLite integration coverage exercised all 18 requested scenarios; focused result: 14 passed with only the existing Alembic `path_separator` warning.
+
 ## 2026-12-01 — Batch 08A final validation
 
 All twenty production-planner diagnostics passed. Shared temporal utilities, idempotency checks, and an Alembic-head fresh-session snapshot proof of non-mutation passed.

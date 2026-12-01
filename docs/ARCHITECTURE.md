@@ -2,6 +2,8 @@
 
 Batch 08A adds a pure typed resolution planner after temporal/conflict analysis. It returns planned changes only; execution is a future boundary.
 
+Batch 08B-P2 adds a narrow transactional execution boundary: persisted proposal -> integrity/fingerprint validation -> trusted approval and stale-state validation -> handler dispatch. The planner and ordinary ingestion cannot invoke a caller-defined mutation path. Only `DEFER_FOR_REVIEW` is currently dispatched to a handler; lifecycle handlers are intentionally pending.
+
 Modular monolith: FastAPI exposes typed contracts; services own distinct rules; SQLite is the source of truth; adapters isolate models. Ingestion writes, query reads only. NetworkX is recreated from persistent entities and relationships, never independently authoritative.
 
 ```mermaid

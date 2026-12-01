@@ -1,6 +1,6 @@
 # 15-Batch Roadmap
 
-Batch 08A final validation is complete; Batch 08B execution remains unimplemented.
+Batch 08A final validation is complete. Batch 08B-P2 has persisted-proposal and trusted-approval executor validation plus `DEFER_FOR_REVIEW` execution; six lifecycle handlers remain unimplemented.
 
 Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offline CPU diagnostic passed; Batch 06B implemented read-only structured contradiction analysis. Batch 06C integration/persistence remains unimplemented.
 

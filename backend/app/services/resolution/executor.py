@@ -1,24 +1,148 @@
 from __future__ import annotations
+
 import hashlib
+
 from app.models.enums import AuditEventType, ResolutionAction
-from app.models.records import AuditEvent, Memory, ResolutionDecision, ResolutionExecution
+from app.models.records import AuditEvent, Conflict, Evidence, Memory, ResolutionDecision, ResolutionExecution, ResolutionProposal
 from app.schemas.execution import ExecutionRequest, ExecutionResult, ExecutionStatus
+from app.schemas.temporal import BoundaryKind
+from app.services.resolution.authorization import ApprovalProvider
+from app.services.resolution.proposals import ProposalRepository
+
+
 class ResolutionExecutor:
- """Internal transactional executor; only safe DEFER is implemented in 08B-1."""
- def __init__(self,session, trusted_actor="internal-resolution-service"): self.session,self.trusted_actor=session,trusted_actor
- def execute(self,request:ExecutionRequest)->ExecutionResult:
-  payload=hashlib.sha256(request.model_dump_json().encode()).hexdigest(); existing=self.session.query(ResolutionExecution).filter_by(execution_id=request.execution_id).one_or_none()
-  if existing:
-   if existing.payload_hash!=payload:return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.PRECONDITION_FAILED,reason_codes=["EXECUTION_ID_PAYLOAD_CONFLICT"])
-   return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.ALREADY_APPLIED,decision_id=existing.decision_id,idempotent_replay=True)
-  incoming=self.session.get(Memory,request.incoming_memory_id)
-  if incoming is None:return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.PRECONDITION_FAILED,reason_codes=["INCOMING_NOT_FOUND"])
-  if request.policy_version!="resolution-v1":return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.PRECONDITION_FAILED,reason_codes=["POLICY_VERSION_MISMATCH"])
-  if any((self.session.get(Memory,key) is None or self.session.get(Memory,key).version!=value) for key,value in request.expected_versions.items()):return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.PRECONDITION_FAILED,reason_codes=["STALE_MEMORY_VERSION"])
-  if request.action!=ResolutionAction.DEFER_FOR_REVIEW:return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.FAILED,reason_codes=["HANDLER_NOT_IMPLEMENTED"])
-  try:
-   decision=ResolutionDecision(incoming_memory_id=incoming.id,resolution_action=ResolutionAction.DEFER_FOR_REVIEW,decision_reason="Deferred by transactional foundation",policy_version=request.policy_version,requires_human_review=True)
-   self.session.add(decision);self.session.flush(); self.session.add(ResolutionExecution(execution_id=request.execution_id,payload_hash=payload,decision_id=decision.id,status="APPLIED"));self.session.add(AuditEvent(event_type=AuditEventType.DECISION_RECORDED,entity_type="resolution_decision",entity_id=decision.id,action="RESOLUTION_DEFERRED"));self.session.commit()
-   return ExecutionResult(execution_id=request.execution_id,status=ExecutionStatus.DEFERRED,decision_id=decision.id,applied_changes={"decision":"DEFER_FOR_REVIEW"})
-  except Exception:
-   self.session.rollback();raise
+    """Execute only integrity-checked, persisted proposals.
+
+    DEFER_FOR_REVIEW is deliberately the sole implemented handler. Every other
+    action is authenticated and revalidated before reporting its handler gap.
+    """
+
+    def __init__(self, session, trusted_actor="internal-resolution-service"):
+        self.session, self.trusted_actor = session, trusted_actor
+
+    @staticmethod
+    def _failure(request, status, code):
+        return ExecutionResult(execution_id=request.execution_id, status=status, reason_codes=[code])
+
+    def _load_proposal(self, request):
+        row = self.session.get(ResolutionProposal, request.proposal_id)
+        if row is None:
+            return None, None, "PROPOSAL_NOT_FOUND"
+        try:
+            proposal = ProposalRepository(self.session).get(request.proposal_id)
+        except (TypeError, ValueError):
+            return None, None, "PROPOSAL_INTEGRITY_FAILURE"
+        if proposal is None or proposal.proposal_id != row.proposal_id:
+            return None, None, "PROPOSAL_ID_MISMATCH"
+        if request.expected_proposal_fingerprint != row.fingerprint:
+            return None, None, "PROPOSAL_FINGERPRINT_MISMATCH"
+        if proposal.policy_version != row.policy_version or proposal.action.value != row.action:
+            return None, None, "PROPOSAL_METADATA_MISMATCH"
+        return row, proposal, None
+
+    def _validate_state(self, row, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        if incoming is None:
+            return "INCOMING_NOT_FOUND"
+        if incoming.workspace_id != row.workspace_id:
+            return "INCOMING_WORKSPACE_MISMATCH"
+        involved = {proposal.incoming_memory_id, *proposal.target_memory_ids}
+        memories = {incoming.id: incoming}
+        for memory_id in proposal.target_memory_ids:
+            memory = self.session.get(Memory, memory_id)
+            if memory is None:
+                return "TARGET_NOT_FOUND"
+            if memory.workspace_id != row.workspace_id:
+                return "TARGET_WORKSPACE_MISMATCH"
+            memories[memory_id] = memory
+        if proposal.action == ResolutionAction.REPLACE:
+            # A legacy NULL without boundary metadata cannot imply infinity.
+            for memory in memories.values():
+                metadata = memory.additional_metadata or {}
+                if metadata.get("valid_from_boundary") in {None, BoundaryKind.UNKNOWN.value} or metadata.get("valid_until_boundary") in {None, BoundaryKind.UNKNOWN.value}:
+                    return "LEGACY_TEMPORAL_BOUNDARY"
+        for memory_id, version in proposal.expected_versions.items():
+            memory = memories.get(memory_id) or self.session.get(Memory, memory_id)
+            if memory is None or memory.workspace_id != row.workspace_id or memory.version != version:
+                return "STALE_MEMORY_VERSION"
+        for memory_id, status in proposal.expected_statuses.items():
+            memory = memories.get(memory_id) or self.session.get(Memory, memory_id)
+            if memory is None or memory.workspace_id != row.workspace_id or memory.status.value != status:
+                return "STALE_LIFECYCLE_STATUS"
+        for memory_id, expected in proposal.expected_temporal.items():
+            memory = memories.get(memory_id) or self.session.get(Memory, memory_id)
+            metadata = {} if memory is None else memory.additional_metadata or {}
+            if (
+                memory is None
+                or memory.workspace_id != row.workspace_id
+                or memory.valid_from != expected.valid_from
+                or memory.valid_until != expected.valid_until
+                or metadata.get("valid_from_boundary") != expected.valid_from_boundary.value
+                or metadata.get("valid_until_boundary") != expected.valid_until_boundary.value
+            ):
+                return "STALE_TEMPORAL_BOUNDARY"
+        for conflict_id in proposal.conflict_ids:
+            conflict = self.session.get(Conflict, conflict_id)
+            if conflict is None:
+                return "CONFLICT_NOT_FOUND"
+            expected = proposal.expected_conflict_states.get(conflict_id)
+            if expected and conflict.conflict_status.value != expected:
+                return "STALE_CONFLICT_STATE"
+        for evidence_id in proposal.evidence_ids:
+            evidence = self.session.get(Evidence, evidence_id)
+            if evidence is None:
+                return "EVIDENCE_MISSING"
+            if evidence.memory_id not in involved:
+                return "EVIDENCE_NOT_APPLICABLE"
+        return None
+
+    def _validate_approval(self, request, row, proposal):
+        if proposal.action == ResolutionAction.DEFER_FOR_REVIEW:
+            return None
+        if not request.approval_id:
+            return "APPROVAL_REQUIRED"
+        approved, code = ApprovalProvider(self.session).validate(
+            request.approval_id,
+            workspace_id=row.workspace_id,
+            incoming_memory_id=proposal.incoming_memory_id,
+            action=proposal.action,
+            target_memory_ids=proposal.target_memory_ids,
+            fingerprint=row.fingerprint,
+        )
+        return None if approved else code
+
+    def execute(self, request: ExecutionRequest) -> ExecutionResult:
+        payload = hashlib.sha256(request.model_dump_json().encode()).hexdigest()
+        existing = self.session.query(ResolutionExecution).filter_by(execution_id=request.execution_id).one_or_none()
+        if existing:
+            if existing.payload_hash != payload:
+                return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "EXECUTION_ID_PAYLOAD_CONFLICT")
+            return ExecutionResult(execution_id=request.execution_id, status=ExecutionStatus.ALREADY_APPLIED, decision_id=existing.decision_id, idempotent_replay=True)
+        row, proposal, error = self._load_proposal(request)
+        if error:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, error)
+        error = self._validate_state(row, proposal)
+        if error:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, error)
+        error = self._validate_approval(request, row, proposal)
+        if error:
+            return self._failure(request, ExecutionStatus.UNAUTHORIZED, error)
+        if proposal.action != ResolutionAction.DEFER_FOR_REVIEW:
+            return self._failure(request, ExecutionStatus.FAILED, "HANDLER_NOT_IMPLEMENTED")
+        try:
+            decision = ResolutionDecision(
+                incoming_memory_id=proposal.incoming_memory_id,
+                resolution_action=ResolutionAction.DEFER_FOR_REVIEW,
+                decision_reason="Deferred by persisted transactional proposal",
+                policy_version=proposal.policy_version,
+                requires_human_review=True,
+            )
+            self.session.add(decision)
+            self.session.flush()
+            self.session.add(ResolutionExecution(execution_id=request.execution_id, payload_hash=payload, decision_id=decision.id, status="APPLIED"))
+            self.session.add(AuditEvent(event_type=AuditEventType.DECISION_RECORDED, entity_type="resolution_decision", entity_id=decision.id, action="RESOLUTION_DEFERRED"))
+            self.session.commit()
+            return ExecutionResult(execution_id=request.execution_id, status=ExecutionStatus.DEFERRED, decision_id=decision.id, applied_changes={"decision": "DEFER_FOR_REVIEW"})
+        except Exception:
+            self.session.rollback()
+            raise

@@ -2,6 +2,8 @@
 
 Batch 08A validation: 20 planner diagnostic scenarios passed; boundary, idempotency, and Alembic-head persisted-state non-mutation tests passed.
 
+Batch 08B-P2 adds a migrated-disposable-SQLite executor integration suite. It covers persisted deferred execution, missing/tampered proposals, missing/revoked/mismatched approvals, action/target/workspace/evidence checks, stale version/temporal/status checks, legacy temporal rejection, unsupported-handler non-mutation, exact replay, execution-ID conflict, reopen replay, and injected rollback. Focused P2 result: 14 passed (the parameterized cases cover all 18 listed validation scenarios); Alembic emits the pre-existing `path_separator` deprecation warning.
+
 Unit-test normalization, intervals, policy branches, source/evidence aggregation, repositories and graph derivation. Integration-test API/database transactions, restart behavior and real configured embedding/NLI adapters (with small licensed models only after Batch 02 verification). Use deterministic test doubles only for isolated failures.
 
 | P0 requirement | Acceptance tests |
