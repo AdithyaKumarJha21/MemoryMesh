@@ -47,7 +47,7 @@ class IngestionService:
         fact=self.preview(statement, context)
         if structured:
             fact=ExtractedFact(statement=statement,entity_name=structured["entity_name"].strip(),entity_type=structured.get("entity_type","system"),predicate=structured["predicate"].strip(),object_value=str(structured["object_value"]),context=structured.get("context",{}),valid_from=structured.get("valid_from"),valid_until=structured.get("valid_until"),intent="ASSERTION",quality="COMPLETE",requires_review=False)
-        payload_hash=sha256(repr((statement,source_name,workspace_id,fact.entity_name,fact.predicate,fact.object_value,sorted(fact.context.items()),fact.valid_from,fact.valid_until)).encode()).hexdigest()
+        payload_hash=sha256(repr((statement,source_name,workspace_id,fact.entity_name,fact.predicate,fact.object_value,sorted(fact.context.items()),fact.valid_from,fact.valid_until,(structured or {}).get("valid_from_boundary"),(structured or {}).get("valid_until_boundary"))).encode()).hexdigest()
         if idempotency_key:
             request=self.session.scalar(select(IngestionRequest).where(IngestionRequest.workspace_id==workspace_id,IngestionRequest.idempotency_key==idempotency_key))
             if request:
@@ -59,7 +59,8 @@ class IngestionService:
         source=self.session.scalar(select(Source).where(Source.name==source_name))
         if not source: source=Source(name=source_name,source_type=SourceType.USER_INPUT); self.session.add(source); self.session.flush()
         context_key="|".join(f"{k}={v}" for k,v in sorted(fact.context.items()))
-        memory=Memory(entity_id=entity.id,workspace_id=workspace_id,raw_statement=statement,normalized_statement=normalized(statement),predicate=fact.predicate,object_value=fact.object_value,context_json=fact.context,context_key=context_key,status=MemoryStatus.PENDING_VERIFICATION,valid_from=fact.valid_from,valid_until=fact.valid_until,additional_metadata={"change_intent":fact.intent,"extraction_quality":fact.quality} )
+        boundary={"valid_from_boundary": structured.get("valid_from_boundary", "KNOWN" if fact.valid_from else "UNKNOWN"), "valid_until_boundary": structured.get("valid_until_boundary", "KNOWN" if fact.valid_until else "UNKNOWN")} if structured else {"valid_from_boundary":"KNOWN" if fact.valid_from else "UNKNOWN","valid_until_boundary":"UNKNOWN"}
+        memory=Memory(entity_id=entity.id,workspace_id=workspace_id,raw_statement=statement,normalized_statement=normalized(statement),predicate=fact.predicate,object_value=fact.object_value,context_json=fact.context,context_key=context_key,status=MemoryStatus.PENDING_VERIFICATION,valid_from=fact.valid_from,valid_until=fact.valid_until,additional_metadata={"change_intent":fact.intent,"extraction_quality":fact.quality,**boundary} )
         try:
             self.session.add(memory); self.session.flush(); self.session.add_all([Evidence(memory_id=memory.id,source_id=source.id,evidence_text=statement),MemoryVersion(memory_id=memory.id,version=1,status=MemoryStatus.PENDING_VERIFICATION,snapshot={"raw_statement":statement}),AuditEvent(event_type=AuditEventType.MEMORY_CREATED,entity_type="memory",entity_id=memory.id,action="INGEST_PENDING")]);
             if idempotency_key: self.session.add(IngestionRequest(workspace_id=workspace_id,idempotency_key=idempotency_key,payload_hash=payload_hash,memory_id=memory.id))

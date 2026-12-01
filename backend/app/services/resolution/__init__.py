@@ -1,0 +1,1 @@
+"""Non-mutating resolution planning."""
