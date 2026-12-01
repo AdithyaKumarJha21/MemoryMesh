@@ -4,6 +4,8 @@
 
 | Partial lifecycle implementation | High/known | Batch 08B-P3 implements `INSERT_NEW`, `COEXIST`, and `REJECT`; `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` remain intentionally unavailable |
 
+| Temporal replacement scope | Medium/known | Batch 08B-P4 supports one explicitly approved predecessor/successor transition only; ambiguous historical timelines and unknown/legacy bounds fail safely; `MODIFY` and duplicate merge remain unavailable |
+
 | Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
 
 | Candidate truncation | Medium/medium | integration caps candidates at 25 and returns an explicit non-exhaustive warning when that bound is reached |

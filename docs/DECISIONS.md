@@ -4,6 +4,8 @@
 
 28. **Conservative lifecycle activation (accepted):** an approved lifecycle action still must pass current-state checks. `INSERT_NEW`/`COEXIST` activate only current explicit intervals, schedule future intervals, retain expired intervals as historical, and reject unknown applicability. Context absence never establishes coexistence.
 
+29. **Approved half-open succession (accepted):** REPLACE uses only an explicit approved effective boundary shared by the successor start and predecessor end. It never infers an end from ingestion time or null metadata. Future successors remain scheduled; ambiguous late historical transitions defer by failure rather than rewriting present authority.
+
 26. **Trusted proposal boundary (accepted):** internal authorization input is not production authentication, source scoring, or automatic execution.
 
 25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.

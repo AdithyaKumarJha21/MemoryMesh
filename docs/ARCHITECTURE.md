@@ -6,6 +6,8 @@ Batch 08B-P2 adds a narrow transactional execution boundary: persisted proposal 
 
 Batch 08B-P3 fills three handlers within that same boundary. Lifecycle state, immutable version snapshot, decision, affected-memory links, audit entry, and durable execution identity are written atomically after all persisted-proposal checks. It adds no public approval endpoint or extra authorization layer.
 
+Batch 08B-P4 adds a temporal replacement handler inside the same transaction. It refreshes the mutable predecessor/successor before mutation, rechecks expected version/status, then records both version snapshots, the directed relationship, decision/audit, and replay identity together.
+
 Modular monolith: FastAPI exposes typed contracts; services own distinct rules; SQLite is the source of truth; adapters isolate models. Ingestion writes, query reads only. NetworkX is recreated from persistent entities and relationships, never independently authoritative.
 
 ```mermaid

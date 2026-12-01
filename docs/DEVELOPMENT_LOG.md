@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08B-P4 temporal replacement
+
+Implemented transactional authorized `REPLACE`. It requires one matching predecessor, explicit identical context/property scope, a verified successor start/effective boundary, and explicit known/unbounded predecessor bounds. Current succession closes the predecessor at the boundary and marks it `SUPERSEDED`; future succession records the boundary but leaves predecessor `ACTIVE` and successor `SCHEDULED`. Historical, stale, workspace/context mismatched, legacy, malformed, and incompatible authority paths fail without mutation. Each success persists both version snapshots, forward `SUPERSEDES`, decision/affected records, audit, and execution replay identity. Focused replacement/lifecycle/executor suite: 32 passed, with only existing Alembic `path_separator` warnings.
+
 ## 2026-12-01 — Batch 08B-P3 lifecycle execution
 
 Implemented the approved persisted-proposal handlers for `INSERT_NEW`, `COEXIST`, and `REJECT`. Each execution atomically updates only the incoming memory, appends a version snapshot, records a decision and affected-memory links, writes an audit event, and records a replay identity. Insert/coexist derive `ACTIVE`, `SCHEDULED`, or `EXPIRED` from explicit shared temporal semantics; unknown applicability does not activate. Coexist rechecks context/interval/cardinality compatibility without mutating existing records. Rejection preserves statement, evidence, provenance, and unrelated conflicts. Migrated SQLite focused lifecycle and executor suite: 23 passed, with only existing Alembic `path_separator` warnings.

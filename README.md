@@ -8,6 +8,10 @@ Resolution execution now accepts only an execution ID, persisted proposal ID, ex
 
 `INSERT_NEW`, `COEXIST`, and `REJECT` now execute only from an approved persisted proposal. They append a memory version, resolution decision, affected-memory records, audit event, and durable execution record atomically. `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` remain intentionally unimplemented.
 
+## Batch 08B-P4 temporal replacement
+
+`REPLACE` now applies an approved half-open temporal succession: the successor points to the prior memory with `SUPERSEDES`; the predecessor gains the exact verified end boundary and becomes `SUPERSEDED` once effective. Future successors are `SCHEDULED` while the predecessor remains active. Ambiguous legacy, historical, stale, cross-workspace, contextual, or overlapping-incompatible transitions are refused.
+
 ## Batch 08A validation
 
 All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.

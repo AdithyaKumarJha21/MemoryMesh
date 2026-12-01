@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import hashlib
 
-from app.models.enums import AuditEventType, MemoryStatus, ResolutionAction
-from app.models.records import AuditEvent, Conflict, DecisionAffectedMemory, Evidence, Memory, MemoryVersion, ResolutionDecision, ResolutionExecution, ResolutionProposal
+from app.models.enums import AuditEventType, MemoryStatus, RelationshipType, ResolutionAction
+from app.models.records import AuditEvent, Conflict, DecisionAffectedMemory, Evidence, Memory, MemoryRelationship, MemoryVersion, ResolutionDecision, ResolutionExecution, ResolutionProposal
 from app.schemas.execution import ExecutionRequest, ExecutionResult, ExecutionStatus
 from app.schemas.temporal import BoundaryKind, EffectiveState, IntervalRelation
 from app.services.resolution.authorization import ApprovalProvider
@@ -207,6 +207,7 @@ class ResolutionExecutor:
                 "approval_id": approval_id,
                 "evidence_ids": proposal.evidence_ids,
                 "conflict_ids": proposal.conflict_ids,
+                "effective_boundary": proposal.effective_boundary.isoformat() if proposal.effective_boundary else None,
             },
             requires_human_review=False,
         )
@@ -276,6 +277,92 @@ class ResolutionExecutor:
         decision = self._new_decision(proposal, request.approval_id, approval.rationale)
         return self._finish(request, payload, proposal, decision, previous, {"memory_id": incoming.id, "status": MemoryStatus.REJECTED.value, "action": proposal.action.value})
 
+    def _replace_target(self, target, boundary, status, reason):
+        previous = self._snapshot(target)
+        metadata = dict(target.additional_metadata or {})
+        metadata["valid_until_boundary"] = BoundaryKind.KNOWN.value
+        target.valid_until = boundary
+        target.additional_metadata = metadata
+        target.status = status
+        target.version += 1
+        self.session.add(MemoryVersion(memory_id=target.id, version=target.version, status=status, snapshot=self._snapshot(target), reason=reason))
+        return previous
+
+    def _has_new_incompatible_authority(self, incoming, target, workspace_id):
+        candidates = self.session.query(Memory).filter(
+            Memory.workspace_id == workspace_id,
+            Memory.entity_id == incoming.entity_id,
+            Memory.id.notin_([incoming.id, target.id]),
+            Memory.status.in_([MemoryStatus.ACTIVE, MemoryStatus.SCHEDULED]),
+        ).all()
+        return any(not self._compatible(incoming, candidate) for candidate in candidates)
+
+    def _execute_replace(self, request, payload, row, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        target = self.session.get(Memory, proposal.target_memory_ids[0])
+        # Refresh the two mutable rows immediately before transition so a
+        # retained SQLite session cannot apply against an identity-map copy.
+        self.session.refresh(incoming)
+        self.session.refresh(target)
+        boundary = proposal.effective_boundary
+        if (
+            incoming.version != proposal.expected_versions.get(incoming.id)
+            or target.version != proposal.expected_versions.get(target.id)
+            or incoming.status.value != proposal.expected_statuses.get(incoming.id)
+            or target.status.value != proposal.expected_statuses.get(target.id)
+        ):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "STALE_MEMORY_VERSION")
+        if incoming.status != MemoryStatus.PENDING_VERIFICATION or target.status != MemoryStatus.ACTIVE:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "REPLACEMENT_MEMORY_NOT_ELIGIBLE")
+        if (
+            incoming.entity_id != target.entity_id
+            or self.properties.key(incoming) != self.properties.key(target)
+            or incoming.context_json != target.context_json
+            or incoming.object_value == target.object_value
+        ):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "REPLACEMENT_SCOPE_MISMATCH")
+        if (
+            boundary is None
+            or self._boundary_kind(incoming, "valid_from_boundary") != BoundaryKind.KNOWN
+            or incoming.valid_from != boundary
+            or self._boundary_kind(target, "valid_from_boundary") != BoundaryKind.KNOWN
+            or self._boundary_kind(target, "valid_until_boundary") != BoundaryKind.UNBOUNDED
+            or target.valid_from is None
+            or boundary <= target.valid_from
+        ):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INVALID_REPLACEMENT_BOUNDARY")
+        successor_state = self._effective_state(incoming, proposal.reference_at)
+        if successor_state == EffectiveState.UNKNOWN:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "TEMPORAL_AMBIGUITY")
+        if successor_state == EffectiveState.HISTORICAL:
+            # A late interval must not erase a fact that is currently authoritative.
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "HISTORICAL_REPLACEMENT_AMBIGUOUS")
+        if self._has_new_incompatible_authority(incoming, target, row.workspace_id):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "NEW_INCOMPATIBLE_AUTHORITATIVE_FACT")
+
+        if successor_state == EffectiveState.FUTURE:
+            target_status, incoming_status = MemoryStatus.ACTIVE, MemoryStatus.SCHEDULED
+            reason = "Authorized future REPLACE execution"
+        else:
+            target_status, incoming_status = MemoryStatus.SUPERSEDED, MemoryStatus.ACTIVE
+            reason = "Authorized current REPLACE execution"
+        target_previous = self._replace_target(target, boundary, target_status, reason)
+        incoming_previous = self._apply_status(incoming, incoming_status, reason)
+        existing = self.session.query(MemoryRelationship).filter_by(
+            source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.SUPERSEDES
+        ).one_or_none()
+        if existing is None:
+            self.session.add(MemoryRelationship(source_memory_id=incoming.id, target_memory_id=target.id, relationship_type=RelationshipType.SUPERSEDES, relationship_origin="RESOLUTION_EXECUTOR", verification_status="APPROVED"))
+        decision = self._new_decision(proposal, request.approval_id, reason)
+        applied = {
+            "action": proposal.action.value,
+            "effective_boundary": boundary.isoformat(),
+            "previous": {"memory_id": target.id, "status": target_status.value, "valid_until": boundary.isoformat()},
+            "successor": {"memory_id": incoming.id, "status": incoming_status.value, "valid_from": incoming.valid_from.isoformat()},
+            "relationship": {"source_memory_id": incoming.id, "target_memory_id": target.id, "type": RelationshipType.SUPERSEDES.value},
+        }
+        return self._finish(request, payload, proposal, decision, {"previous": target_previous, "successor": incoming_previous}, applied)
+
     def execute(self, request: ExecutionRequest) -> ExecutionResult:
         payload = hashlib.sha256(request.model_dump_json().encode()).hexdigest()
         existing = self.session.query(ResolutionExecution).filter_by(execution_id=request.execution_id).one_or_none()
@@ -307,6 +394,12 @@ class ResolutionExecutor:
         if proposal.action == ResolutionAction.REJECT:
             try:
                 return self._execute_reject(request, payload, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
+        if proposal.action == ResolutionAction.REPLACE:
+            try:
+                return self._execute_replace(request, payload, row, proposal)
             except Exception:
                 self.session.rollback()
                 raise

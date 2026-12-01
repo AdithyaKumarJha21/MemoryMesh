@@ -18,6 +18,12 @@ All non-defer actions require an eligible persisted trusted approval matching th
 
 `REJECT` requires approved supporting evidence and a nonblank trusted rationale, then retains the incoming fact and provenance with `REJECTED` status. All three handlers append a `MemoryVersion`, `ResolutionDecision`, `DecisionAffectedMemory` rows, an audit event, and an execution record in the same transaction. `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` still report `HANDLER_NOT_IMPLEMENTED`.
 
+## Batch 08B-P4 temporal replacement
+
+`REPLACE` accepts exactly one approved predecessor and requires matching entity, property slot, and explicit context; a different context is coexistence, not succession. Its effective boundary must exactly equal the successor's explicit `KNOWN valid_from`, and the predecessor must have explicit known start plus explicitly unbounded end. It then closes the predecessor at that boundary, records `KNOWN valid_until`, adds a version snapshot for each changed memory, and creates `successor -> predecessor` `SUPERSEDES`.
+
+At a current boundary, the predecessor becomes `SUPERSEDED` and successor `ACTIVE`. For an approved future boundary, predecessor stays `ACTIVE`, receives the supported future end, and successor is `SCHEDULED`; no scheduler or future retrieval API is claimed. A successor already historical, legacy/unknown metadata, a stale version, incompatible new authority, or any unsafe interval fails without partial mutation. Existing evidence, original statements, unrelated conflicts, and earlier versions remain unchanged.
+
 ## Batch 06B contradiction analysis
 
 The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.
