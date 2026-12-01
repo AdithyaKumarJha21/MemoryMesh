@@ -17,3 +17,18 @@ Statuses: `ACTIVE` eligible now; `SUPERSEDED` historically preserved; `PENDING_V
 | DEFER_FOR_REVIEW | pending/disputed records and conflict |
 
 Allowed: ACTIVE→SUPERSEDED/EXPIRED/DISPUTED; SCHEDULED→ACTIVE; PENDING→ACTIVE/REJECTED/DISPUTED; DISPUTED→ACTIVE/REJECTED after review. Prohibited: delete historical evidence to “replace”; activate future fact early; overwrite original source statement. Human review appends an event and new decision, reopening/adjusting intervals rather than erasing history.
+
+## Batch 03 implementation
+
+SQLite tables now implement `entities`, `sources`, `memories`, `memory_versions`, `evidence`, `memory_relationships`, `conflicts`, `resolution_decisions`, `decision_affected_memories`, and `audit_events`. IDs are UUID strings. JSON stores context/metadata; `context_key` supports stable lookup. Optional embedding JSON plus model/dimension fields establishes storage preparation only.
+
+```mermaid
+erDiagram
+  ENTITY ||--o{ MEMORY : identifies
+  MEMORY ||--o{ EVIDENCE : supported_by
+  SOURCE ||--o{ EVIDENCE : provides
+  MEMORY ||--o{ MEMORY_VERSION : preserves
+  MEMORY ||--o{ MEMORY_RELATIONSHIP : source_or_target
+  MEMORY ||--o{ CONFLICT : participant
+  MEMORY ||--o{ RESOLUTION_DECISION : incoming
+```

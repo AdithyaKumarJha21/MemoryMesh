@@ -10,7 +10,7 @@ The proposed architecture is a Python/FastAPI modular monolith with SQLite as th
 
 ## Current status
 
-**Batch 02 foundation is implemented and verified, with NLI model artifact validation pending.** The project now has a local FastAPI scaffold, a React/Vite/Tailwind application shell, typed frontend API client, project-local Python environment, and automated backend tests. It does **not** yet contain a memory schema, ingestion, retrieval, contradiction, temporal, graph, or resolution engine.
+**Batch 03 persistence foundation is implemented.** SQLite migrations, SQLAlchemy records, repositories, and persistence tests are available. Ingestion, AI reasoning, automatic lifecycle decisions, graph traversal, and memory-management APIs remain unimplemented. NLI weight validation remains pending.
 
 ## Local development
 
@@ -20,6 +20,7 @@ From the project root, create/recreate the Python environment and install depend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-ai.txt
+.\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 ```
 
 Start the backend at `http://127.0.0.1:8000` (OpenAPI: `/docs`):
@@ -40,6 +41,7 @@ Run checks:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
+.\.venv\Scripts\python.exe scripts\check_database.py
 .\.venv\Scripts\python.exe scripts\check_models.py
 Set-Location frontend; npm.cmd run typecheck; npm.cmd run build
 ```

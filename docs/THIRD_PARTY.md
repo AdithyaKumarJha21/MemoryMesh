@@ -3,6 +3,7 @@
 | Component | Purpose | Version | Source | License/status | Verification |
 |---|---|---|---|---|---|
 | FastAPI/Pydantic/Pydantic Settings/Uvicorn/SQLAlchemy | backend scaffold | 0.165.0/2.14.4/2.16.3/0.55.0/2.1.9 | PyPI projects | package licenses require release-level review | installed; runtime tested |
+| Alembic/Mako | database migrations | 1.20.1/1.4.3 | PyPI projects | licenses require release-level review | installed; migration validated |
 | NumPy/NetworkX | numerical and future graph support | 2.5.5/3.7 | PyPI projects | NumPy BSD; NetworkX BSD-3-Clause shown by metadata | installed; no graph implemented |
 | Pytest/HTTPX | test tooling | 9.2.0/0.29.0 | PyPI projects | transitive licenses not manually audited | installed; backend tests used |
 | PyTorch/Sentence Transformers/Transformers/Tokenizers/Safetensors/SentencePiece | local AI runtime | 2.15.0+cpu/5.7.0/5.24.1/0.23.3/0.8.0/0.2.3 | PyPI projects | package and transitive licenses require review before release | installed; CPU imports work |

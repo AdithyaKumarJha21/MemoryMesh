@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes.system import router as system_router
 from app.core.config import Settings, get_settings
+from app.db.session import create_engine_for, make_session_factory
+import app.models  # register persistence metadata without creating tables
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -16,6 +18,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logging.basicConfig(level=getattr(logging, active_settings.log_level.upper(), logging.INFO))
     app = FastAPI(title=active_settings.app_name, version=active_settings.app_version)
     app.state.settings = active_settings
+    app.state.db_engine = create_engine_for(active_settings)
+    app.state.session_factory = make_session_factory(app.state.db_engine)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=active_settings.frontend_origins,

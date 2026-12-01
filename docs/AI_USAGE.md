@@ -5,3 +5,7 @@ ChatGPT/Codex assisted Batch 01 documentation generation and environment inspect
 ## Batch 02
 
 ChatGPT/Codex assisted repository setup, dependency installation, FastAPI/React scaffold implementation, automated tests, model diagnostic setup, browser validation, and documentation updates. The participant must review code and licenses; all reported commands and results were actually observed.
+
+## Batch 03
+
+ChatGPT/Codex assisted the SQLAlchemy schema, Alembic setup, repositories, persistence fixtures, tests, and documentation. Fixture statuses and relationships were supplied manually for storage testing; no AI inference or automated resolution was implemented.

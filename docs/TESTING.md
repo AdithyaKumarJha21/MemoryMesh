@@ -14,3 +14,5 @@ Unit-test normalization, intervals, policy branches, source/evidence aggregation
 | FR-010 | TEST-GPH-01 reconstructed graph; TEST-GPH-02 dependency impact |
 
 Mandatory scenarios also cover environments, equal credibility, multi-value properties, incorrect extraction, database failure, missing context/source, and conflicting intervals. `TEST-INT-01` demonstrates deliberately conflicting claims end-to-end. No tests have run in Batch 01.
+
+Batch 03 added persistence tests for Server A historical/current/development/disputed fixtures, evidence, versions, relationship/conflict representation, interval queries, foreign keys, check constraints, self-edge rejection, and rollback. `\.venv\Scripts\python.exe -m pytest backend\tests -q` passed 10 tests on 2026-12-01. Alembic upgrade, downgrade, and re-upgrade were exercised on a disposable ignored database.

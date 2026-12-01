@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     model_device: str = "cpu"
     log_level: str = "INFO"
 
+
     @field_validator("api_prefix")
     @classmethod
     def validate_prefix(cls, value: str) -> str:

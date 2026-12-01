@@ -3,5 +3,6 @@ uvicorn[standard]>=0.40,<1.0
 pydantic>=2.12,<3.0
 pydantic-settings>=2.12,<3.0
 sqlalchemy>=2.0,<3.0
+alembic>=1.18,<2.0
 numpy>=2.2,<3.0
 networkx>=3.4,<4.0

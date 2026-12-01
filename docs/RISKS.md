@@ -10,6 +10,8 @@
 | NLP false contradictions | High/medium | require structured/time/context policy; review queue |
 | Ambiguous extraction | High/medium | preserve raw text; confidence; correction/review |
 | Temporal bugs | High/medium | half-open intervals and focused fixtures |
+| SQLite write concurrency | Medium/medium | foreign keys, 5-second busy timeout, WAL for file databases; retain single-process prototype scope |
+| Migration misuse | High/low | tracked Alembic revisions; test only disposable databases; never auto-migrate on service startup |
 | Graph inconsistency | Medium/low | derive/rebuild from SQLite |
 | License/model restrictions | High/medium | verify before use; replace model |
 | Demo/portal gaps | High/medium | checklist, backups, verify portal early |

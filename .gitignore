@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 *.so
 .pytest_cache/
+.pytest_tmp/
 .mypy_cache/
 .ruff_cache/
 coverage.xml
@@ -34,7 +35,7 @@ frontend/dist/
 tmp/
 temp/
 model_cache/
-models/
+/downloaded_models/
 
 # OS and editors
 .DS_Store

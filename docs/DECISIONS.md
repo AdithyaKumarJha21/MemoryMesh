@@ -14,3 +14,6 @@
 12. **Vite + Tailwind 4 (accepted):** Vite 8 with the official Tailwind Vite plugin provides the small frontend foundation; no router or visualization dependency is added yet.
 13. **CPU-first lazy models (accepted):** models are never imported by FastAPI startup; `scripts/check_models.py` is an explicit diagnostic.
 14. **Local CORS aliases (accepted):** both `localhost:5173` and `127.0.0.1:5173` are permitted for local development only.
+15. **Alembic migrations (accepted):** Alembic 1.20.1 records schema state; revision `0001_persistence_foundation` creates the initial schema and is tested only against disposable databases.
+16. **UUID strings and UTC type (accepted):** portable UUID strings avoid database-specific types; a SQLAlchemy type normalizes aware values to UTC for SQLite round trips.
+17. **Unit-of-work transactions (accepted):** repositories add/query records but do not commit; their caller owns a session transaction and rollback boundary.
