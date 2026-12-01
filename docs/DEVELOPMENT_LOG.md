@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 06A
+
+Diagnosed the NLI failure as an incomplete local cache: the pinned snapshot had configuration/tokenizer metadata but no weight file. No active offline environment variables were present; Hugging Face Hub was 2.5.0 and 119,604,273,152 bytes were free before retrieval. Retrieved only required public model artifacts into ignored `model_cache/`, including `model.safetensors` (567,605,820 bytes), for revision `fa2804872c3b4bd748f38c0185cc85775361e735`. `scripts/check_nli.py` pins the revision and prohibits remote code and network lookup. Strict offline CPU inference succeeded with labels `{0: contradiction, 1: entailment, 2: neutral}`: entailment for the version paraphrase; contradiction for exclusive-version, unrelated cafeteria, competing sole-manager, explicit-negation, and same-server different-version/time fixtures; neutral for development versus production context. This validates only model availability/behavior; no contradiction engine or lifecycle change was added.
+
 ## 2026-12-01 — Batch 05
 
 Added a lazy CPU MiniLM embedding adapter, finite-vector cosine validation, deterministic embedding text, persisted vector metadata, and hybrid structured/semantic candidate pooling. Real offline cached MiniLM diagnostic ran: dimension 384; paraphrase similarity 0.9317087783680394; different Python version 0.9637156473531915; unrelated cafeteria statement 0.03345661016435115. The high version similarity is recorded as a retrieval signal, not a duplicate or contradiction decision. Backend suite: 12 passed. NLI remains unavailable.

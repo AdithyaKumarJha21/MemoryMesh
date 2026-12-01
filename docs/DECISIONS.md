@@ -1,5 +1,7 @@
 # Architecture Decisions
 
+22. **Pinned local NLI diagnostic (accepted):** validate `cross-encoder/nli-deberta-v3-small` revision `fa2804872c3b4bd748f38c0185cc85775361e735` only through a CPU, `trust_remote_code=False`, `local_files_only=True` diagnostic. This confirms availability and label order; it does not yet authorize or implement contradiction resolution.
+
 1. **Modular monolith (accepted):** fastest understandable delivery; service boundaries preserve future extraction.
 2. **SQLite authoritative (accepted):** transactional, local, simple; migrate to PostgreSQL only when demonstrated need arises.
 3. **Hybrid deterministic + NLP reasoning (accepted):** models retrieve/classify evidence; explicit facts, intervals, context and policies make resolution inspectable.

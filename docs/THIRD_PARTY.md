@@ -1,5 +1,9 @@
 # Third-Party Disclosure Register
 
+## Batch 06A validation update
+
+`cross-encoder/nli-deberta-v3-small` at revision `fa2804872c3b4bd748f38c0185cc85775361e735` has all required weights and tokenizer files in the ignored local cache. Real CPU inference and strict offline reproduction passed; the runtime label mapping is `{0: contradiction, 1: entailment, 2: neutral}`. This availability verification does not add a production contradiction engine.
+
 | Component | Purpose | Version | Source | License/status | Verification |
 |---|---|---|---|---|---|
 | FastAPI/Pydantic/Pydantic Settings/Uvicorn/SQLAlchemy | backend scaffold | 0.165.0/2.14.4/2.16.3/0.55.0/2.1.9 | PyPI projects | package licenses require release-level review | installed; runtime tested |

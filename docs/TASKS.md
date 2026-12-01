@@ -1,5 +1,7 @@
 # 15-Batch Roadmap
 
+Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offline CPU diagnostic passed; structured contradiction handling remains unimplemented.
+
 | Batch | Objective/deliverables | Dependencies/testing | Status/risk/evidence |
 |---|---|---|---|
 | 01 | Specification and instructions | document consistency review | COMPLETE; scope risk; docs |

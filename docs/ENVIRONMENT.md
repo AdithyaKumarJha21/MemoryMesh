@@ -1,5 +1,9 @@
 # Environment and Compatibility
 
+## Batch 06A NLI validation update
+
+The earlier incomplete-artifact concern is resolved. `cross-encoder/nli-deberta-v3-small` revision `fa2804872c3b4bd748f38c0185cc85775361e735` loads on CPU from ignored `model_cache/`; its 567,605,820-byte `model.safetensors` file and tokenizer artifacts are present. `scripts/check_nli.py` pins this revision, uses `trust_remote_code=False` and `local_files_only=True`, and passed in strict offline mode.
+
 Actual inspection on 2026-12-01: Windows 10 Home Single Language; Python 3.14.0 at `C:\Python314` (64-bit, sole `py` launcher); Node v24.11.1; npm 11.18.0 through `npm.cmd`; Git 2.52.0; VS Code CLI available. CIM, systeminfo, CPU, GPU, and disk-drive inspection were access restricted or inconclusive. Python `shutil.disk_usage` reported 122,225,205,248 free bytes on the workspace drive. RAM and GPU remain unknown.
 
 Selected runtime: **Python 3.14.0**. Prebuilt Windows CPython 3.14 wheels installed and passed `pip check` for FastAPI 0.165.0, Uvicorn 0.55.0, Pydantic 2.14.4, Pydantic Settings 2.16.3, SQLAlchemy 2.1.9, NumPy 2.5.5, NetworkX 3.7, Pytest 9.2.0, HTTPX 0.29.0, Torch 2.15.0+cpu, Sentence Transformers 5.7.0, Transformers 5.24.1, Tokenizers 0.23.3, Safetensors 0.8.0, and SentencePiece 0.2.3. Full resolved versions are in `backend/requirements.lock.txt`.

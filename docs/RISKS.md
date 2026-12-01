@@ -1,5 +1,7 @@
 # Risks
 
+| NLI artifact cache becomes incomplete | Medium/medium | retain the pinned revision in ignored cache; run `scripts/check_nli.py` in offline mode before relying on NLI; never substitute mock inference |
+
 | Risk | Severity/likelihood | Mitigation/fallback |
 |---|---|---|
 | Six-day scope | High/high | P0 first; defer P1/P2; fixed demo fixtures |
