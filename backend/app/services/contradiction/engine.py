@@ -7,6 +7,8 @@ from typing import Iterable
 from app.models.records import Memory
 from app.schemas.contradiction import ComparisonClassification as C, ComparisonResult, PropertySemantics as P, Relationship as R
 from app.services.contradiction.nli import NliService, NliUnavailableError
+from app.services.temporal.intervals import relation
+from app.schemas.temporal import BoundaryKind, IntervalRelation
 
 
 @dataclass(frozen=True)
@@ -38,15 +40,14 @@ def _context(left: dict, right: dict) -> R:
 
 
 def _temporal(left: Memory, right: Memory) -> R:
-    if left.valid_from is None and left.valid_until is None or right.valid_from is None and right.valid_until is None:
-        return R.UNKNOWN
-    left_start, left_end = left.valid_from, left.valid_until
-    right_start, right_end = right.valid_from, right.valid_until
-    if left_end is not None and right_start is not None and left_end <= right_start:
-        return R.DISJOINT
-    if right_end is not None and left_start is not None and right_end <= left_start:
-        return R.DISJOINT
-    return R.COMPATIBLE
+    meta_left, meta_right = left.additional_metadata or {}, right.additional_metadata or {}
+    # Legacy rows predate boundary metadata and retain the prior open-ended comparison
+    # behavior; explicit UNKNOWN metadata is still conservative.
+    def kind(meta, key, value): return BoundaryKind(meta.get(key, "KNOWN" if value is not None else "UNBOUNDED"))
+    try:
+        result=relation(left.valid_from,left.valid_until,right.valid_from,right.valid_until,kind(meta_left,"valid_from_boundary",left.valid_from),kind(meta_left,"valid_until_boundary",left.valid_until),kind(meta_right,"valid_from_boundary",right.valid_from),kind(meta_right,"valid_until_boundary",right.valid_until))
+    except ValueError: return R.UNKNOWN
+    return R.DISJOINT if result in {IntervalRelation.DISJOINT_BEFORE,IntervalRelation.DISJOINT_AFTER,IntervalRelation.ADJACENT} else R.UNKNOWN if result==IntervalRelation.UNKNOWN else R.COMPATIBLE
 
 
 class ContradictionEngine:
