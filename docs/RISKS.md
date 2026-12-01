@@ -2,7 +2,7 @@
 
 | Internal authorization boundary | High/medium | trusted planner authorizations are not production authentication; require a real authorization boundary before deployment |
 
-| Partial lifecycle implementation | High/known | only `DEFER_FOR_REVIEW` executes in Batch 08B-P2; six validated handlers intentionally return `HANDLER_NOT_IMPLEMENTED` without mutation |
+| Partial lifecycle implementation | High/known | Batch 08B-P3 implements `INSERT_NEW`, `COEXIST`, and `REJECT`; `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` remain intentionally unavailable |
 
 | Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
 

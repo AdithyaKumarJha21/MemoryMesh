@@ -2,6 +2,8 @@
 
 27. **Persisted execution authority (accepted):** execution requests are identity-only. The executor reloads the fingerprinted durable proposal and, except for non-authoritative deferral, an eligible persisted trusted approval. Caller-supplied actions, target IDs, patches, and preconditions have no execution authority.
 
+28. **Conservative lifecycle activation (accepted):** an approved lifecycle action still must pass current-state checks. `INSERT_NEW`/`COEXIST` activate only current explicit intervals, schedule future intervals, retain expired intervals as historical, and reject unknown applicability. Context absence never establishes coexistence.
+
 26. **Trusted proposal boundary (accepted):** internal authorization input is not production authentication, source scoring, or automatic execution.
 
 25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.

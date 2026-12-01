@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import hashlib
 
-from app.models.enums import AuditEventType, ResolutionAction
-from app.models.records import AuditEvent, Conflict, Evidence, Memory, ResolutionDecision, ResolutionExecution, ResolutionProposal
+from app.models.enums import AuditEventType, MemoryStatus, ResolutionAction
+from app.models.records import AuditEvent, Conflict, DecisionAffectedMemory, Evidence, Memory, MemoryVersion, ResolutionDecision, ResolutionExecution, ResolutionProposal
 from app.schemas.execution import ExecutionRequest, ExecutionResult, ExecutionStatus
-from app.schemas.temporal import BoundaryKind
+from app.schemas.temporal import BoundaryKind, EffectiveState, IntervalRelation
 from app.services.resolution.authorization import ApprovalProvider
+from app.services.contradiction.engine import PropertyRegistry
 from app.services.resolution.proposals import ProposalRepository
+from app.services.temporal.intervals import effective, relation
 
 
 class ResolutionExecutor:
@@ -19,6 +21,7 @@ class ResolutionExecutor:
 
     def __init__(self, session, trusted_actor="internal-resolution-service"):
         self.session, self.trusted_actor = session, trusted_actor
+        self.properties = PropertyRegistry()
 
     @staticmethod
     def _failure(request, status, code):
@@ -101,7 +104,8 @@ class ResolutionExecutor:
             return None
         if not request.approval_id:
             return "APPROVAL_REQUIRED"
-        approved, code = ApprovalProvider(self.session).validate(
+        provider = ApprovalProvider(self.session)
+        approved, code = provider.validate(
             request.approval_id,
             workspace_id=row.workspace_id,
             incoming_memory_id=proposal.incoming_memory_id,
@@ -109,7 +113,168 @@ class ResolutionExecutor:
             target_memory_ids=proposal.target_memory_ids,
             fingerprint=row.fingerprint,
         )
-        return None if approved else code
+        if not approved:
+            return code
+        involved = {proposal.incoming_memory_id, *proposal.target_memory_ids}
+        approval = provider.get(request.approval_id)
+        for evidence_id in approval.evidence_ids:
+            evidence = self.session.get(Evidence, evidence_id)
+            if evidence is None or evidence.memory_id not in involved:
+                return "APPROVAL_EVIDENCE_NOT_APPLICABLE"
+        return None
+
+    @staticmethod
+    def _boundary_kind(memory, field):
+        metadata = memory.additional_metadata or {}
+        value = memory.valid_from if field == "valid_from_boundary" else memory.valid_until
+        raw = metadata.get(field)
+        if raw is None:
+            return BoundaryKind.UNKNOWN
+        try:
+            kind = BoundaryKind(raw)
+            if value is not None and kind != BoundaryKind.KNOWN:
+                return BoundaryKind.UNKNOWN
+            if value is None and kind == BoundaryKind.KNOWN:
+                return BoundaryKind.UNKNOWN
+            return kind
+        except ValueError:
+            return BoundaryKind.UNKNOWN
+
+    def _effective_state(self, memory, reference_at):
+        try:
+            return effective(
+                memory.valid_from, memory.valid_until, reference_at,
+                self._boundary_kind(memory, "valid_from_boundary"),
+                self._boundary_kind(memory, "valid_until_boundary"),
+            )
+        except ValueError:
+            return EffectiveState.UNKNOWN
+
+    def _compatible(self, incoming, existing):
+        """Return whether two persisted memories can coexist without inference."""
+        if incoming.entity_id != existing.entity_id or self.properties.key(incoming) != self.properties.key(existing):
+            return True
+        if incoming.object_value == existing.object_value:
+            return True
+        if self.properties.semantics(incoming.predicate).value == "MULTI_VALUED":
+            return True
+        left, right = incoming.context_json or {}, existing.context_json or {}
+        shared = set(left) & set(right)
+        if left and right and any(left[key] != right[key] for key in shared):
+            return True
+        # Missing context is ambiguity, never evidence of separation.
+        try:
+            temporal = relation(
+                incoming.valid_from, incoming.valid_until, existing.valid_from, existing.valid_until,
+                self._boundary_kind(incoming, "valid_from_boundary"),
+                self._boundary_kind(incoming, "valid_until_boundary"),
+                self._boundary_kind(existing, "valid_from_boundary"),
+                self._boundary_kind(existing, "valid_until_boundary"),
+            )
+        except ValueError:
+            return False
+        return temporal in {IntervalRelation.DISJOINT_BEFORE, IntervalRelation.DISJOINT_AFTER, IntervalRelation.ADJACENT}
+
+    @staticmethod
+    def _snapshot(memory):
+        return {
+            "raw_statement": memory.raw_statement,
+            "predicate": memory.predicate,
+            "object_value": memory.object_value,
+            "context_json": memory.context_json,
+            "status": memory.status.value,
+            "valid_from": memory.valid_from.isoformat() if memory.valid_from else None,
+            "valid_until": memory.valid_until.isoformat() if memory.valid_until else None,
+            "additional_metadata": memory.additional_metadata,
+        }
+
+    def _apply_status(self, memory, status, reason):
+        previous = self._snapshot(memory)
+        memory.status = status
+        memory.version += 1
+        self.session.add(MemoryVersion(memory_id=memory.id, version=memory.version, status=status, snapshot=self._snapshot(memory), reason=reason))
+        return previous
+
+    def _new_decision(self, proposal, approval_id, reason):
+        decision = ResolutionDecision(
+            incoming_memory_id=proposal.incoming_memory_id,
+            resolution_action=proposal.action,
+            decision_reason=reason,
+            policy_version=proposal.policy_version,
+            structured_decision_trace={
+                "proposal_id": proposal.proposal_id,
+                "proposal_fingerprint": proposal.fingerprint(),
+                "approval_id": approval_id,
+                "evidence_ids": proposal.evidence_ids,
+                "conflict_ids": proposal.conflict_ids,
+            },
+            requires_human_review=False,
+        )
+        self.session.add(decision)
+        self.session.flush()
+        self.session.add(DecisionAffectedMemory(decision_id=decision.id, memory_id=proposal.incoming_memory_id, role="INCOMING"))
+        for target_id in proposal.target_memory_ids:
+            self.session.add(DecisionAffectedMemory(decision_id=decision.id, memory_id=target_id, role="AFFECTED"))
+        return decision
+
+    def _finish(self, request, payload, proposal, decision, previous, applied):
+        self.session.add(ResolutionExecution(execution_id=request.execution_id, payload_hash=payload, decision_id=decision.id, status="APPLIED"))
+        self.session.add(AuditEvent(
+            event_type=AuditEventType.DECISION_RECORDED,
+            entity_type="memory",
+            entity_id=proposal.incoming_memory_id,
+            action=f"RESOLUTION_{proposal.action.value}",
+            correlation_id=request.execution_id,
+            previous_state=previous,
+            resulting_state=applied,
+            metadata_json={"proposal_id": proposal.proposal_id, "approval_id": request.approval_id, "evidence_ids": proposal.evidence_ids},
+        ))
+        self.session.commit()
+        return ExecutionResult(execution_id=request.execution_id, status=ExecutionStatus.APPLIED, decision_id=decision.id, applied_changes=applied)
+
+    def _execute_insert_new(self, request, payload, row, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        if incoming.status != MemoryStatus.PENDING_VERIFICATION:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INCOMING_NOT_ELIGIBLE")
+        state = self._effective_state(incoming, proposal.reference_at)
+        if state == EffectiveState.UNKNOWN:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "TEMPORAL_AMBIGUITY")
+        candidates = self.session.query(Memory).filter(
+            Memory.workspace_id == row.workspace_id, Memory.entity_id == incoming.entity_id,
+            Memory.status == MemoryStatus.ACTIVE, Memory.id != incoming.id,
+        ).all()
+        if any(not self._compatible(incoming, candidate) for candidate in candidates):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "NEW_INCOMPATIBLE_AUTHORITATIVE_FACT")
+        status = {EffectiveState.CURRENT: MemoryStatus.ACTIVE, EffectiveState.FUTURE: MemoryStatus.SCHEDULED, EffectiveState.HISTORICAL: MemoryStatus.EXPIRED}[state]
+        previous = self._apply_status(incoming, status, "Authorized INSERT_NEW execution")
+        decision = self._new_decision(proposal, request.approval_id, "Authorized new-memory lifecycle execution")
+        return self._finish(request, payload, proposal, decision, previous, {"memory_id": incoming.id, "status": status.value, "action": proposal.action.value})
+
+    def _execute_coexist(self, request, payload, row, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        if incoming.status != MemoryStatus.PENDING_VERIFICATION or not proposal.target_memory_ids:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INCOMING_OR_TARGET_NOT_ELIGIBLE")
+        state = self._effective_state(incoming, proposal.reference_at)
+        if state == EffectiveState.UNKNOWN:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "TEMPORAL_AMBIGUITY")
+        targets = [self.session.get(Memory, target_id) for target_id in proposal.target_memory_ids]
+        if any(target is None or not self._compatible(incoming, target) for target in targets):
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "COEXISTENCE_NOT_ESTABLISHED")
+        status = {EffectiveState.CURRENT: MemoryStatus.ACTIVE, EffectiveState.FUTURE: MemoryStatus.SCHEDULED, EffectiveState.HISTORICAL: MemoryStatus.EXPIRED}[state]
+        previous = self._apply_status(incoming, status, "Authorized COEXIST execution")
+        decision = self._new_decision(proposal, request.approval_id, "Authorized compatible-memory lifecycle execution")
+        return self._finish(request, payload, proposal, decision, previous, {"memory_id": incoming.id, "status": status.value, "action": proposal.action.value, "coexisting_with": proposal.target_memory_ids})
+
+    def _execute_reject(self, request, payload, proposal):
+        incoming = self.session.get(Memory, proposal.incoming_memory_id)
+        approval = ApprovalProvider(self.session).get(request.approval_id)
+        if incoming.status != MemoryStatus.PENDING_VERIFICATION:
+            return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INCOMING_NOT_ELIGIBLE")
+        if approval is None or not approval.rationale.strip() or not proposal.evidence_ids:
+            return self._failure(request, ExecutionStatus.UNAUTHORIZED, "REJECTION_EVIDENCE_OR_RATIONALE_MISSING")
+        previous = self._apply_status(incoming, MemoryStatus.REJECTED, "Authorized REJECT execution")
+        decision = self._new_decision(proposal, request.approval_id, approval.rationale)
+        return self._finish(request, payload, proposal, decision, previous, {"memory_id": incoming.id, "status": MemoryStatus.REJECTED.value, "action": proposal.action.value})
 
     def execute(self, request: ExecutionRequest) -> ExecutionResult:
         payload = hashlib.sha256(request.model_dump_json().encode()).hexdigest()
@@ -127,6 +292,24 @@ class ResolutionExecutor:
         error = self._validate_approval(request, row, proposal)
         if error:
             return self._failure(request, ExecutionStatus.UNAUTHORIZED, error)
+        if proposal.action == ResolutionAction.INSERT_NEW:
+            try:
+                return self._execute_insert_new(request, payload, row, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
+        if proposal.action == ResolutionAction.COEXIST:
+            try:
+                return self._execute_coexist(request, payload, row, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
+        if proposal.action == ResolutionAction.REJECT:
+            try:
+                return self._execute_reject(request, payload, proposal)
+            except Exception:
+                self.session.rollback()
+                raise
         if proposal.action != ResolutionAction.DEFER_FOR_REVIEW:
             return self._failure(request, ExecutionStatus.FAILED, "HANDLER_NOT_IMPLEMENTED")
         try:

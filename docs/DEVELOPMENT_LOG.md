@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08B-P3 lifecycle execution
+
+Implemented the approved persisted-proposal handlers for `INSERT_NEW`, `COEXIST`, and `REJECT`. Each execution atomically updates only the incoming memory, appends a version snapshot, records a decision and affected-memory links, writes an audit event, and records a replay identity. Insert/coexist derive `ACTIVE`, `SCHEDULED`, or `EXPIRED` from explicit shared temporal semantics; unknown applicability does not activate. Coexist rechecks context/interval/cardinality compatibility without mutating existing records. Rejection preserves statement, evidence, provenance, and unrelated conflicts. Migrated SQLite focused lifecycle and executor suite: 23 passed, with only existing Alembic `path_separator` warnings.
+
 ## 2026-12-01 — Batch 08B-P2 executor integration
 
 Integrated `ResolutionExecutor` with persisted, fingerprint-validated executable proposals and durable trusted approvals. Requests are identity-only; the executor revalidates workspace, target/incoming identities, evidence applicability, versions, statuses, temporal expectations, conflicts, and approval eligibility before dispatch. `DEFER_FOR_REVIEW` remains the sole implemented handler. The other six actions return an explicit unimplemented result after validation and leave storage unchanged. Migrated disposable-SQLite integration coverage exercised all 18 requested scenarios; focused result: 14 passed with only the existing Alembic `path_separator` warning.

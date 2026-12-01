@@ -185,7 +185,7 @@ def test_legacy_temporal_replace_cannot_execute(database):
 
 def test_valid_authorized_unsupported_handler_has_no_mutation(database):
     session, _ = database
-    item = proposal(ResolutionAction.REJECT); row, approval_id = persist(session, item, approval=True)
+    item = proposal(ResolutionAction.REPLACE); row, approval_id = persist(session, item, approval=True)
     result = ResolutionExecutor(session).execute(request(item, row, approval_id))
     assert result.status == ExecutionStatus.FAILED and result.reason_codes == ["HANDLER_NOT_IMPLEMENTED"]
     assert counts(session) == (0, 0, 0)
