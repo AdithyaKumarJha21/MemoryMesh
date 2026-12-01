@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 07
+
+Added typed temporal contracts, UTC half-open interval utilities, read-only effective-state and transition assessment, timeline reconstruction, and as-of candidates. Explicit migrations make non-mutating successor-boundary proposals; late historical/future/unknown/overlap cases remain distinct. Null validity boundaries are deliberately conservative pending explicit schema semantics.
+
 ## 2026-12-01 — Batch 06C
 
 Integrated persisted pending-memory ingestion, MiniLM candidate retrieval, hybrid comparison, and conflict persistence. Definite contradictions create `OPEN` records; potential conflicts create `UNDER_REVIEW` records; all others create none. Evidence is JSON-safe metadata. Re-analysis and idempotent ingestion are persistence-safe. Focused integration tests injected failures after conflict writes and during ingestion and verified fresh-session rollback integrity; no lifecycle state is changed.

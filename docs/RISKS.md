@@ -1,5 +1,7 @@
 # Risks
 
+| Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
+
 | Candidate truncation | Medium/medium | integration caps candidates at 25 and returns an explicit non-exhaustive warning when that bound is reached |
 
 | NLI linguistic false positives | High/medium | NLI is only supporting evidence after structured gates; the runtime/cafeteria pair actually scored 0.99916 contradiction and is retained as an `UNRELATED` regression fixture |

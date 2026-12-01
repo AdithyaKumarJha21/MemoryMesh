@@ -8,6 +8,10 @@ The read-only `ContradictionEngine` first gates comparisons on entity identity, 
 
 `ConflictIntegrationService` persists a pending memory first, then embeds/retrieves/analyzes it, and finally writes only `CONTRADICTION` (`OPEN`) and `POTENTIAL_CONFLICT` (`UNDER_REVIEW`) records with JSON-safe comparison evidence. Re-analysis reuses an unresolved canonical pair. Model failure is explicit degradation, never proof of no conflict. Ingestion and analysis use separate commits so model inference is outside the conflict-write transaction; each write phase rolls back its own artifacts and audit events on failure.
 
+## Batch 07 temporal reasoning
+
+Temporal reasoning is read-only and uses `[valid_from, valid_until)`: the end boundary is excluded. Null bounds are conservatively `UNKNOWN` because the current schema does not distinguish an omitted date from an explicitly unbounded endpoint. Effective state is evaluated only at a supplied reference time. Transition proposals are evidence for Batch 08, never interval/status mutations.
+
 Embeddings retrieve top-k semantically related candidates with cosine similarity; structured entity/predicate filters are unioned in. Similarity is a retrieval signal, not equivalence. A replaceable embedding adapter exposes `embed(text)->vector`, records model/version, caches model initialization, validates empty input, and returns an explicit unavailable state on failure. Regenerate embeddings after normalizer/model changes.
 
 The hybrid classifier compares normalized facts, contexts, and validity overlap before optional NLI. NLI returns entailment/contradiction/neutral with direction recorded; it cannot decide lifecycle alone. Different environments, nonoverlapping intervals, multi-valued predicates, and historical transitions are coexistence candidates—not contradictions.

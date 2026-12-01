@@ -6,6 +6,8 @@ Batch 06B implements the read-only hybrid classifier and diagnostic. Batch 06C r
 
 Batch 06C integrates ingestion, candidate retrieval, analysis, conflict evidence persistence, idempotent replay safety, and rollback checks. Lifecycle resolution remains out of scope and Batch 07 has not started.
 
+Batch 07 adds read-only temporal validity, transition proposals, timeline reconstruction, and historical candidate filtering. Batch 08 lifecycle application remains unimplemented.
+
 | Batch | Objective/deliverables | Dependencies/testing | Status/risk/evidence |
 |---|---|---|---|
 | 01 | Specification and instructions | document consistency review | COMPLETE; scope risk; docs |

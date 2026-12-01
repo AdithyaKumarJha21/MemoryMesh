@@ -1,5 +1,7 @@
 # Architecture Decisions
 
+25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.
+
 24. **Conflict persistence before resolution (accepted):** Batch 06C writes explainable open/review conflicts for canonical memory pairs only. It records detection evidence but makes no automatic resolution or lifecycle decision.
 
 23. **Structured gates before NLI (accepted):** NLI cannot turn different entities, independent properties, disjoint contexts, or non-overlapping intervals into a direct contradiction. Runtime versions are language-qualified slots; unrecognized predicates remain cardinality-unknown and conservative.
