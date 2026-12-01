@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 04
+
+Implemented an internal deterministic runtime-version ingestion service and preview. Supported claims preserve raw text, normalize entity keys, retain version strings, extract supported environment/date metadata, link source/evidence/history/audit records, and persist only pending-verification candidates. Unsupported and negated claims require review without writes. Exact idempotency-key replay was validated. Full backend suite: 11 passed. No NLI, semantic retrieval, duplicate merge, contradiction detection, or automatic resolution was implemented.
+
 ## 2026-12-01 — Batch 03
 
 Verified the clean Batch 02 repository and seven existing tests. Added Alembic 1.20.1, SQLAlchemy persistence models, SQLite engine/session configuration, an initial migration, Pydantic persistence contracts, repositories, readiness database connectivity reporting, and an ignored database diagnostic. Ran the complete backend suite: 10 passed. Exercised initial migration, current revision check, downgrade, and re-upgrade on a disposable SQLite database. The Server A scenario was a manual persistence fixture; no AI lifecycle or contradiction inference was implemented. NLI artifact status remains pending.

@@ -17,3 +17,6 @@
 15. **Alembic migrations (accepted):** Alembic 1.20.1 records schema state; revision `0001_persistence_foundation` creates the initial schema and is tested only against disposable databases.
 16. **UUID strings and UTC type (accepted):** portable UUID strings avoid database-specific types; a SQLAlchemy type normalizes aware values to UTC for SQLite round trips.
 17. **Unit-of-work transactions (accepted):** repositories add/query records but do not commit; their caller owns a session transaction and rollback boundary.
+18. **Deterministic ingestion first (accepted):** Batch 04 uses narrow, documented regex patterns and structured fields; no paid LLM or NLI is required.
+19. **Pending-verification ingestion (accepted):** accepted external claims always begin `PENDING_VERIFICATION`; change intent is metadata only.
+20. **Idempotency key in ingestion metadata (accepted):** an exact request key replays its existing memory; this is not semantic duplicate detection.

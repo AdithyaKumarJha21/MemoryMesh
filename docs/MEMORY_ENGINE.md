@@ -21,3 +21,7 @@ transactionally persist outcome, evidence/conflict/events; return explanation
 ```
 
 Source reliability is a configurable ordinal/policy signal based on declared source type, corroboration, recency relevance, and review—not a truth probability. Memory confidence is transparent support strength; show factors and policy version. Retrieval filters workspace, requested time, context and status, penalizes unresolved conflict, then ranks relevance/evidence. It never mutates records.
+
+## Batch 04 extraction
+
+`RuleBasedFactExtractor` supports deterministic runtime-version claims such as “Server A uses Python 3.10”, “runs”, “migrated to”, “upgraded to”, and “will use”. It extracts production/development/staging/testing context and ISO or English dates introduced by `on` or `starting`. Versions remain strings. Migration/upgrade/future language is stored as change-intent metadata, never as a lifecycle action. Negated, unsupported, uncertain, multi-claim, or conflicting-context text returns review-required output and is not persisted. Extraction quality is a transparent category, not factual confidence.

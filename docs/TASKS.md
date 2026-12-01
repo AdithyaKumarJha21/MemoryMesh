@@ -5,7 +5,7 @@
 | 01 | Specification and instructions | document consistency review | COMPLETE; scope risk; docs |
 | 02 | repo, environment validation, backend/frontend scaffold | 01; smoke checks | PARTIALLY_COMPLETE; all foundation checks pass, NLI weights/inference pending; see ENVIRONMENT/DEVELOPMENT_LOG |
 | 03 | ORM/schema/repositories | 02; DB tests | COMPLETE; Alembic revision, SQLite schema, repositories and 10 passing tests; NLI remains a Batch 02 limitation |
-| 04 | validated ingestion/extraction | 03; unit tests | NOT_STARTED; extraction quality; fixtures |
+| 04 | validated ingestion/extraction | 03; unit tests | COMPLETE; deterministic supported ingestion and 11 passing backend tests; NLI remains pending |
 | 05 | embeddings/candidates/duplicates | 04; model integration | NOT_STARTED; CPU/model license; metrics |
 | 06 | NLI + structured contradiction | 05; classified fixtures | NOT_STARTED; false conflicts; test report |
 | 07 | intervals/history/scheduling | 03/06; temporal tests | NOT_STARTED; edge cases; tests |

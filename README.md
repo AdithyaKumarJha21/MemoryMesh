@@ -12,6 +12,8 @@ The proposed architecture is a Python/FastAPI modular monolith with SQLite as th
 
 **Batch 03 persistence foundation is implemented.** SQLite migrations, SQLAlchemy records, repositories, and persistence tests are available. Ingestion, AI reasoning, automatic lifecycle decisions, graph traversal, and memory-management APIs remain unimplemented. NLI weight validation remains pending.
 
+Batch 04 adds an internal deterministic ingestion service for supported runtime-version claims. It stores accepted claims as `PENDING_VERIFICATION`; it does not perform duplicate detection, contradiction detection, or automatic replacement.
+
 ## Local development
 
 From the project root, create/recreate the Python environment and install dependencies:
