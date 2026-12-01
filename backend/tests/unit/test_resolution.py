@@ -12,7 +12,8 @@ def test_resolution_paths_are_non_mutating():
  acceptance=TrustedAuthorization(incoming_memory_id="new",authorized_action=ResolutionAction.INSERT_NEW,kind=EvidenceKind.TRUSTED_REVIEW,trusted_actor="reviewer",reason="approved")
  assert planner.plan(incoming,[],[],[],now,authorizations=[acceptance]).action==ResolutionAction.INSERT_NEW
  assert planner.plan(incoming,[old],[comparison(C.EQUIVALENT)],[],now).action==ResolutionAction.MERGE_DUPLICATE
- assert planner.plan(incoming,[old],[comparison(C.CONTEXT_COMPATIBLE)],[],now).action==ResolutionAction.COEXIST
+ coexist=TrustedAuthorization(incoming_memory_id="new",authorized_action=ResolutionAction.COEXIST,kind=EvidenceKind.VERIFIED_EVIDENCE,trusted_actor="reviewer",reason="compatible")
+ assert planner.plan(incoming,[old],[comparison(C.CONTEXT_COMPATIBLE)],[],now,authorizations=[coexist]).action==ResolutionAction.COEXIST
  assert planner.plan(incoming,[old],[comparison(C.CONTRADICTION)],[],now).action==ResolutionAction.DEFER_FOR_REVIEW
  assert old.status is None and old.valid_until is None
 def test_incomplete_candidates_defer():
