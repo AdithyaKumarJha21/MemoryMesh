@@ -8,6 +8,8 @@
 
 30. **Evidence-preserving refinement and duplicate policy (accepted):** MODIFY can only apply a named allowlist; MERGE_DUPLICATE keeps the duplicate and its evidence in place, linking it to canonical knowledge with non-independent provenance metadata. Neither operation creates a confidence score or deletes source history.
 
+31. **Executor validation boundary (accepted):** a proposal may mutate only after durable proposal/approval/state checks. Diagnostics use synthetic trusted review evidence, never real-world verification; planner-to-proposal conversion remains explicit manual orchestration.
+
 26. **Trusted proposal boundary (accepted):** internal authorization input is not production authentication, source scoring, or automatic execution.
 
 25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.

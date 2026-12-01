@@ -2,6 +2,8 @@
 
 Batch 08A final validation is complete. Batch 08B-P5 implements persisted-proposal, trusted-approval execution for all seven resolution actions: `INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW`.
 
+Batch 08B-P6 final persisted-execution diagnostic passed all 24 scenarios; automatic resolution integration remains out of scope.
+
 Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offline CPU diagnostic passed; Batch 06B implemented read-only structured contradiction analysis. Batch 06C integration/persistence remains unimplemented.
 
 Batch 06B implements the read-only hybrid classifier and diagnostic. Batch 06C remains required for ingestion integration, conflict persistence, and any lifecycle policy; none was implemented here.

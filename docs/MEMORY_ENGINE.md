@@ -30,6 +30,10 @@ At a current boundary, the predecessor becomes `SUPERSEDED` and successor `ACTIV
 
 `MERGE_DUPLICATE` requires exact entity/property/value, explicit equal nonempty context, and equal explicit temporal endpoints/boundary kinds. It preserves both memory rows and every evidence row; it does not transfer evidence ownership, manufacture confidence, or mark the duplicate rejected. It appends a canonical version and adds `duplicate -> canonical` `SUPPORTS` metadata containing the approved evidence IDs and `independent_corroboration: false`. This records provenance without treating repeated same-source copies as independent corroboration.
 
+## Batch 08B-P6 validation boundary
+
+All seven executor actions have been exercised through persisted proposals and synthetic trusted reviews. Incorporated `PENDING_VERIFICATION` records are distinguishable from unresolved pending records through committed `REFINES`/`SUPPORTS` relationships and resolution decisions. Batch 09 provenance traversal should follow those directed links to original evidence/source rows; Batch 10 retrieval/review queues must avoid treating incorporated pending rows as independently authoritative. Future temporal retrieval must evaluate actual half-open intervals; `SCHEDULED` is not background promotion.
+
 ## Batch 06B contradiction analysis
 
 The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.

@@ -10,6 +10,8 @@ Batch 08B-P4 adds a temporal replacement handler inside the same transaction. It
 
 Batch 08B-P5 completes executor handler dispatch. Refinement and duplicate merge remain narrow operations inside the existing transaction: proposal allowlists and equivalence checks run before mutation; provenance is represented by existing directed relationships and JSON evidence IDs rather than a new evidence-copying store.
 
+Batch 08B-P6 validates the complete executor with a disposable migrated database. The diagnostic deliberately stops at persisted approved proposals: automatic planner conversion and asynchronous execution remain future work.
+
 Modular monolith: FastAPI exposes typed contracts; services own distinct rules; SQLite is the source of truth; adapters isolate models. Ingestion writes, query reads only. NetworkX is recreated from persistent entities and relationships, never independently authoritative.
 
 ```mermaid

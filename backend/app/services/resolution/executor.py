@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 
+from sqlalchemy.exc import OperationalError
+
 from app.models.enums import AuditEventType, MemoryStatus, RelationshipType, ResolutionAction
 from app.models.records import AuditEvent, Conflict, DecisionAffectedMemory, Evidence, Memory, MemoryRelationship, MemoryVersion, ResolutionDecision, ResolutionExecution, ResolutionProposal
 from app.schemas.execution import ExecutionRequest, ExecutionResult, ExecutionStatus
@@ -330,6 +332,7 @@ class ResolutionExecutor:
                     return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "PROTECTED_METADATA_FIELD")
                 changes[change.field] = dict(change.replacement)
             elif change.field == "object_type":
+                supported_types = {"runtime", "runtime_version", "software_version", "version"}
                 if (
                     change.expected != target.object_type
                     or not isinstance(change.replacement, str)
@@ -337,6 +340,7 @@ class ResolutionExecutor:
                     or len(change.replacement.strip()) > 64
                     or any(character.isspace() for character in change.replacement.strip())
                     or change.replacement.strip().casefold() == (target.object_value or "").casefold()
+                    or change.replacement.strip().casefold() not in supported_types
                 ):
                     return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "INVALID_OBJECT_TYPE_REFINEMENT")
                 changes[change.field] = change.replacement.strip()
@@ -510,6 +514,11 @@ class ResolutionExecutor:
         if proposal.action == ResolutionAction.REPLACE:
             try:
                 return self._execute_replace(request, payload, row, proposal)
+            except OperationalError as error:
+                self.session.rollback()
+                if "locked" in str(error).casefold() or "busy" in str(error).casefold():
+                    return self._failure(request, ExecutionStatus.PRECONDITION_FAILED, "CONCURRENT_EXECUTION_CONFLICT")
+                raise
             except Exception:
                 self.session.rollback()
                 raise

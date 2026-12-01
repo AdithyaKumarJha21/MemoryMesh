@@ -10,6 +10,8 @@ Batch 08B-P4 adds migrated replacement integration tests for exact half-open bou
 
 Batch 08B-P5 adds migrated refinement/merge integration tests for all approved modification categories, protected/semantic/context refusal, canonical identity/history preservation, embedding invalidation, provenance links, equivalent merge, distinct/same-source evidence traceability, non-equivalent value/context/time refusal, authorization, staleness, replay, unrelated-conflict preservation, rollback, and reopen persistence. Focused P5 suite result: 44 passed; warnings are only the existing Alembic `path_separator` deprecations.
 
+Batch 08B-P6 adds `scripts/check_resolution_execution.py`: a disposable migrated SQLite production-component diagnostic with clearly labelled synthetic review/evidence. All 24 execution scenarios passed, including a real two-session threaded replacement attempt with at most one authoritative successor. It does not claim automatic planner-to-executor integration.
+
 Unit-test normalization, intervals, policy branches, source/evidence aggregation, repositories and graph derivation. Integration-test API/database transactions, restart behavior and real configured embedding/NLI adapters (with small licensed models only after Batch 02 verification). Use deterministic test doubles only for isolated failures.
 
 | P0 requirement | Acceptance tests |

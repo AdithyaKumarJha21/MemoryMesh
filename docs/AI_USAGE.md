@@ -13,3 +13,7 @@ ChatGPT/Codex assisted the SQLAlchemy schema, Alembic setup, repositories, persi
 ## Batch 06C
 
 ChatGPT/Codex assisted integration of existing local models and persistence components, rollback-focused tests, a disposable diagnostic, and documentation. Reported model outputs and test results are from executed local commands; no external or paid AI service was used.
+
+## Batch 08B
+
+ChatGPT/Codex assisted local executor implementation, disposable SQLite diagnostics, automated tests, and documentation. Trusted approvals and evidence used by diagnostics are explicitly synthetic fixtures, not real-world verification or authentication.

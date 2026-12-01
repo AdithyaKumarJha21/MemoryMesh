@@ -8,6 +8,8 @@
 
 | Refinement/merge policy scope | Medium/known | Batch 08B-P5 uses a small metadata/refinement allowlist and exact duplicate applicability; broader provenance, confidence, evidence aggregation, and automatic-resolution policy remain deferred |
 
+| Prototype execution boundary | High/known | all handlers are locally validated, but approval identity is not full authentication and planner-to-executor conversion is deliberately manual |
+
 | Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
 
 | Candidate truncation | Medium/medium | integration caps candidates at 25 and returns an explicit non-exhaustive warning when that bound is reached |

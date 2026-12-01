@@ -16,6 +16,10 @@ Resolution execution now accepts only an execution ID, persisted proposal ID, ex
 
 `MODIFY` makes only approved contextual, metadata-note, or object-type refinements to a canonical memory. `MERGE_DUPLICATE` preserves both facts and their evidence, keeping the duplicate pending and adding a provenance `SUPPORTS` link to the canonical memory. All seven resolution actions now have executor handlers; no public approval API, confidence scoring, or automatic planner-to-executor resolution is introduced.
 
+## Batch 08B-P6 validation
+
+`scripts/check_resolution_execution.py` runs 24 persisted, synthetic-evidence executor scenarios on a disposable Alembic-head SQLite database. It passed 24/24 scenarios, including all seven actions, boundary safety, replay, rollback, reopen persistence, and a separate-session competing-replacement check. Planner-to-executable-proposal conversion remains manual and trusted-review mediated.
+
 ## Batch 08A validation
 
 All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.
