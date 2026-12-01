@@ -1,5 +1,9 @@
 # Memory Engine
 
+## Batch 08A validation
+
+`INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW` are proposal paths. Trusted authorization is an internal testable service boundary; ordinary ingestion cannot self-authorize. Explicit unbounded validity differs from unknown validity, and no planner proposal mutates storage.
+
 ## Batch 06B contradiction analysis
 
 The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.

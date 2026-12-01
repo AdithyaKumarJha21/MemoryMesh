@@ -1,5 +1,7 @@
 # Testing and Acceptance Matrix
 
+Batch 08A validation: 20 planner diagnostic scenarios passed; boundary, idempotency, and Alembic-head persisted-state non-mutation tests passed.
+
 Unit-test normalization, intervals, policy branches, source/evidence aggregation, repositories and graph derivation. Integration-test API/database transactions, restart behavior and real configured embedding/NLI adapters (with small licensed models only after Batch 02 verification). Use deterministic test doubles only for isolated failures.
 
 | P0 requirement | Acceptance tests |

@@ -1,5 +1,7 @@
 # Architecture
 
+Batch 08A adds a pure typed resolution planner after temporal/conflict analysis. It returns planned changes only; execution is a future boundary.
+
 Modular monolith: FastAPI exposes typed contracts; services own distinct rules; SQLite is the source of truth; adapters isolate models. Ingestion writes, query reads only. NetworkX is recreated from persistent entities and relationships, never independently authoritative.
 
 ```mermaid

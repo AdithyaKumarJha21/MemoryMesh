@@ -1,5 +1,7 @@
 # Risks
 
+| Internal authorization boundary | High/medium | trusted planner authorizations are not production authentication; require a real authorization boundary before deployment |
+
 | Null temporal endpoint ambiguity | Medium/high | treat null validity boundaries as unknown in Batch 07; model explicit unbounded semantics only with a future migration |
 
 | Candidate truncation | Medium/medium | integration caps candidates at 25 and returns an explicit non-exhaustive warning when that bound is reached |

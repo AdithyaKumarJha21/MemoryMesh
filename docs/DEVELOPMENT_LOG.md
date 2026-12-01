@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08A final validation
+
+All twenty production-planner diagnostics passed. Shared temporal utilities, idempotency checks, and an Alembic-head fresh-session snapshot proof of non-mutation passed.
+
 ## 2026-12-01 — Batch 08A-FIX
 
 Added trusted evidence authorization contracts and reachable non-mutating MODIFY/REJECT planner paths. Untrusted first facts now defer rather than becoming authoritative. Trusted fixtures are an internal service boundary only, not authentication or source-reliability scoring.

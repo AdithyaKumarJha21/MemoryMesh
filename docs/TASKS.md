@@ -1,5 +1,7 @@
 # 15-Batch Roadmap
 
+Batch 08A final validation is complete; Batch 08B execution remains unimplemented.
+
 Batch 06 is **IN_PROGRESS**: Batch 06A pinned model availability and strict offline CPU diagnostic passed; Batch 06B implemented read-only structured contradiction analysis. Batch 06C integration/persistence remains unimplemented.
 
 Batch 06B implements the read-only hybrid classifier and diagnostic. Batch 06C remains required for ingestion integration, conflict persistence, and any lifecycle policy; none was implemented here.

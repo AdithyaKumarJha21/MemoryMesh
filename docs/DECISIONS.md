@@ -1,5 +1,7 @@
 # Architecture Decisions
 
+26. **Trusted proposal boundary (accepted):** internal authorization input is not production authentication, source scoring, or automatic execution.
+
 25. **Conservative null validity (accepted):** until storage explicitly records unbounded versus unknown endpoints, null `valid_from`/`valid_until` yields unknown temporal applicability rather than inferred infinity.
 
 24. **Conflict persistence before resolution (accepted):** Batch 06C writes explainable open/review conflicts for canonical memory pairs only. It records detection evidence but makes no automatic resolution or lifecycle decision.

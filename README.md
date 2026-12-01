@@ -1,5 +1,9 @@
 # MemoryMesh
 
+## Batch 08A validation
+
+All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.
+
 **Memory that evolves, reasons, and remembers responsibly.**
 
 MemoryMesh is a proposed conflict-aware, long-term memory engine for AI agents. It will ingest claims as structured, time-bounded, sourced memories; detect duplicate or conflicting claims; preserve history; and retrieve the evidence appropriate to a context and point in time.
