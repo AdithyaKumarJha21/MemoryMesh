@@ -34,6 +34,10 @@ At a current boundary, the predecessor becomes `SUPERSEDED` and successor `ACTIV
 
 All seven executor actions have been exercised through persisted proposals and synthetic trusted reviews. Incorporated `PENDING_VERIFICATION` records are distinguishable from unresolved pending records through committed `REFINES`/`SUPPORTS` relationships and resolution decisions. Batch 09 provenance traversal should follow those directed links to original evidence/source rows; Batch 10 retrieval/review queues must avoid treating incorporated pending rows as independently authoritative. Future temporal retrieval must evaluate actual half-open intervals; `SCHEDULED` is not background promotion.
 
+## Batch 08C-1 planner conversion
+
+`ProposalBuilder` captures current persisted versions, statuses, explicit boundary metadata, conflicts, and incoming evidence when it converts a planner result. It derives deterministic proposal IDs from material state and reuses the existing proposal repository. It cannot approve or execute proposals. Already incorporated refinements/duplicates are suppressed only when both their committed decision and directed relationship exist; underspecified plans defer.
+
 ## Batch 06B contradiction analysis
 
 The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.

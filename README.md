@@ -20,6 +20,10 @@ Resolution execution now accepts only an execution ID, persisted proposal ID, ex
 
 `scripts/check_resolution_execution.py` runs 24 persisted, synthetic-evidence executor scenarios on a disposable Alembic-head SQLite database. It passed 24/24 scenarios, including all seven actions, boundary safety, replay, rollback, reopen persistence, and a separate-session competing-replacement check. Planner-to-executable-proposal conversion remains manual and trusted-review mediated.
 
+## Batch 08C-1 proposal construction
+
+`ProposalBuilder` converts persisted planner output into deterministic, fingerprinted executable proposals without approval or execution. Missing targets, evidence, refinement details, replacement boundaries, or duplicate equivalence safely become `DEFER_FOR_REVIEW` proposals.
+
 ## Batch 08A validation
 
 All seven resolution actions are non-mutating plans only; lifecycle execution is not implemented.

@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08C-1 proposal construction
+
+Added a production `ProposalBuilder` that converts actual persisted planner output to deterministic executable proposals, records current state expectations through the existing repository, and safely emits deferred proposals for missing evidence, boundaries, canonical targets, refinement details, or equivalence. It neither approves nor executes. Smoke validation: 3 existing proposal tests passed.
+
 ## 2026-12-01 — Batch 08B-P6 final executor validation
 
 Added and ran the disposable Alembic-head `check_resolution_execution.py` diagnostic. All 24 persisted execution scenarios passed using actual production repositories, approval provider, executor, temporal utilities, ingestion preview, and planner instantiation with synthetic evidence/reviews. It verified all handlers, temporal transitions, refusal safety, replay, rollback, reopen persistence, unrelated conflicts, and a two-session competing replacement attempt. No automatic planner-to-executor integration is claimed.
