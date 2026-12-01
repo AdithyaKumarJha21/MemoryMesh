@@ -20,6 +20,9 @@ def run_migrations_online() -> None:
     with connectable.connect() as connection:
         if settings.database_url.startswith("sqlite"):
             connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+            # SQLAlchemy 2.x autobegins on PRAGMA; end that transaction
+            # before Alembic configures and owns the migration transaction.
+            connection.commit()
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction(): context.run_migrations()
 

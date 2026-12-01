@@ -196,3 +196,16 @@ class ResolutionApproval(Base):
     approval_state: Mapped[str] = mapped_column(String(32), default="APPROVED", nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(UtcDateTime())
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
+
+class ResolutionProposal(Base):
+    __tablename__ = "resolution_proposals"
+    __table_args__ = (Index("ix_resolution_proposals_workspace", "workspace_id"),)
+    proposal_id: Mapped[str] = mapped_column(UUID, primary_key=True)
+    workspace_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    incoming_memory_id: Mapped[str] = mapped_column(ForeignKey("memories.id", ondelete="RESTRICT"), nullable=False)
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    policy_version: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
+

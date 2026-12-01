@@ -1,5 +1,5 @@
 from __future__ import annotations
-from app.models.records import Evidence, Memory, ResolutionApproval
+from app.models.records import Evidence, Memory, ResolutionApproval, ResolutionProposal
 class ApprovalProvider:
  """Internal-only provider; ingestion/API callers cannot create approvals."""
  def __init__(self,session): self.session=session
@@ -15,6 +15,8 @@ class ApprovalProvider:
   return True,"APPROVED"
  def create_local_review(self,approval):
   if approval.origin!="LOCAL_OPERATOR_REVIEW" or not approval.trusted_actor:raise ValueError("local review requires trusted actor")
+  proposal=self.session.query(ResolutionProposal).filter_by(fingerprint=approval.proposal_fingerprint).one_or_none()
+  if not proposal or proposal.incoming_memory_id!=approval.incoming_memory_id or proposal.workspace_id!=approval.workspace_id or proposal.action!=approval.authorized_action:raise ValueError("approval must bind persisted proposal")
   self.session.add(approval);return approval
  def create_policy(self,approval):
   if approval.origin!="INTERNAL_POLICY" or not approval.evidence_ids: raise ValueError("policy approval requires persisted evidence")
