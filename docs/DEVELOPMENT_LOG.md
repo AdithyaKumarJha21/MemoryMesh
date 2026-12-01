@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 08A-FIX
+
+Added trusted evidence authorization contracts and reachable non-mutating MODIFY/REJECT planner paths. Untrusted first facts now defer rather than becoming authoritative. Trusted fixtures are an internal service boundary only, not authentication or source-reliability scoring.
+
 ## 2026-12-01 — Batch 07
 
 Added typed temporal contracts, UTC half-open interval utilities, read-only effective-state and transition assessment, timeline reconstruction, and as-of candidates. Explicit migrations make non-mutating successor-boundary proposals; late historical/future/unknown/overlap cases remain distinct. Null validity boundaries are deliberately conservative pending explicit schema semantics.

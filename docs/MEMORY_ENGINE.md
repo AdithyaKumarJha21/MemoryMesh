@@ -12,6 +12,10 @@ The read-only `ContradictionEngine` first gates comparisons on entity identity, 
 
 Temporal reasoning is read-only and uses `[valid_from, valid_until)`: the end boundary is excluded. Null bounds are conservatively `UNKNOWN` because the current schema does not distinguish an omitted date from an explicitly unbounded endpoint. Effective state is evaluated only at a supplied reference time. Transition proposals are evidence for Batch 08, never interval/status mutations.
 
+## Batch 08A-FIX resolution planning
+
+Resolution proposals are non-mutating. `INSERT_NEW`, `MODIFY`, and `REJECT` require a `TrustedAuthorization` created at an internal trusted-service boundary; ordinary input cannot self-authorize. `REPLACE` needs verified explicit succession; compatible claims may `COEXIST`, established equivalents may `MERGE_DUPLICATE`, and ambiguity is `DEFER_FOR_REVIEW`.
+
 Embeddings retrieve top-k semantically related candidates with cosine similarity; structured entity/predicate filters are unioned in. Similarity is a retrieval signal, not equivalence. A replaceable embedding adapter exposes `embed(text)->vector`, records model/version, caches model initialization, validates empty input, and returns an explicit unavailable state on failure. Regenerate embeddings after normalizer/model changes.
 
 The hybrid classifier compares normalized facts, contexts, and validity overlap before optional NLI. NLI returns entailment/contradiction/neutral with direction recorded; it cannot decide lifecycle alone. Different environments, nonoverlapping intervals, multi-valued predicates, and historical transitions are coexistence candidates—not contradictions.
