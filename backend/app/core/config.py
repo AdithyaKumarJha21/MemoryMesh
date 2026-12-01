@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/memorymesh.db"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     nli_model: str = "cross-encoder/nli-deberta-v3-small"
+    nli_revision: str = "fa2804872c3b4bd748f38c0185cc85775361e735"
+    model_cache_dir: str = "model_cache"
     model_device: str = "cpu"
     log_level: str = "INFO"
 

@@ -49,3 +49,7 @@ Set-Location frontend; npm.cmd run typecheck; npm.cmd run build
 ```
 
 The model diagnostic is opt-in and loads/downloads model artifacts into the configured Hugging Face cache; it is not part of automated tests. Read [PROJECT_SPEC.md](docs/PROJECT_SPEC.md), [ENVIRONMENT.md](docs/ENVIRONMENT.md), and [TASKS.md](docs/TASKS.md) for scope and current limitations.
+
+## Batch 06B: read-only contradiction analysis
+
+`backend/app/services/contradiction/` combines structured entity, predicate, context, half-open validity interval, and property-cardinality checks with optional local NLI evidence. It never writes memories or changes lifecycle state. Run the offline diagnostic from the project root with `HF_HOME=model_cache`, offline variables, and `PYTHONPATH=backend`: `\.venv\Scripts\python.exe scripts\check_contradiction.py`.

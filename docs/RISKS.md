@@ -1,5 +1,7 @@
 # Risks
 
+| NLI linguistic false positives | High/medium | NLI is only supporting evidence after structured gates; the runtime/cafeteria pair actually scored 0.99916 contradiction and is retained as an `UNRELATED` regression fixture |
+
 | NLI artifact cache becomes incomplete | Medium/medium | retain the pinned revision in ignored cache; run `scripts/check_nli.py` in offline mode before relying on NLI; never substitute mock inference |
 
 | Risk | Severity/likelihood | Mitigation/fallback |

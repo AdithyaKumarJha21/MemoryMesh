@@ -24,4 +24,6 @@ flowchart LR
 
 Components: input/API validates boundaries; ingestion orchestrates writes; extraction produces candidate facts; semantic adapter embeds and ranks; contradiction adapter produces NLI evidence; temporal service evaluates interval overlap; provenance scores source/evidence; resolution applies deterministic policy; repositories transact persistence; graph service derives traversal views; retrieval ranks eligible memories; audit service explains every material decision; frontend renders dashboard. Service interfaces exchange typed schemas, not ORM objects.
 
+Batch 06B adds `services/contradiction/nli.py` (lazy, locked CPU model adapter) and `services/contradiction/engine.py` (pure read-only policy). `schemas/contradiction.py` holds inspectable typed predictions and comparison results. The adapter uses the ignored project `model_cache/hub` cache, pinned revision, `trust_remote_code=False`, and local-only inference by default.
+
 Target layout is deliberately deferred until Batch 02: `backend/app/{api,core,db,models,schemas,services,adapters,repositories}`, `frontend/src`, `data/{demo,evaluation}`, `evaluation`, `scripts`, `docs`. Mermaid source is documentation, not a deployed graph.

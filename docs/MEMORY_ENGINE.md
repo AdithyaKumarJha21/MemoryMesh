@@ -1,5 +1,9 @@
 # Memory Engine
 
+## Batch 06B contradiction analysis
+
+The read-only `ContradictionEngine` first gates comparisons on entity identity, a property key, explicit context, and half-open validity interval overlap. `runtime_version` is qualified by the language token in its value, so Python and Java occupy different runtime slots. Known single-valued properties can conflict only in compatible context/time; declared multi-valued properties coexist; unknown semantics or missing scope remain conservative. NLI supports the rules but cannot override these boundaries. Equivalent claims receive bidirectional NLI; a single relevant direction is used otherwise. Different entities/properties, disjoint contexts, and disjoint intervals skip NLI. No comparison changes status, validity, or persistence.
+
 Embeddings retrieve top-k semantically related candidates with cosine similarity; structured entity/predicate filters are unioned in. Similarity is a retrieval signal, not equivalence. A replaceable embedding adapter exposes `embed(text)->vector`, records model/version, caches model initialization, validates empty input, and returns an explicit unavailable state on failure. Regenerate embeddings after normalizer/model changes.
 
 The hybrid classifier compares normalized facts, contexts, and validity overlap before optional NLI. NLI returns entailment/contradiction/neutral with direction recorded; it cannot decide lifecycle alone. Different environments, nonoverlapping intervals, multi-valued predicates, and historical transitions are coexistence candidates—not contradictions.

@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-01 — Batch 06B
+
+Implemented a lazy, thread-safe, local-only CPU NLI adapter with pinned revision, verified label map, finite-score validation, typed predictions, and explicit unavailable errors. Added a read-only hybrid engine with cardinality registry, language-qualified runtime slots, entity/property/context/half-open interval gates, bidirectional NLI for equivalent claims, and rule/model disagreement recording. `scripts/check_contradiction.py` executed twelve scenarios; all expected classifications matched. The real raw runtime/cafeteria model result was contradiction 0.9991632699966431, but the hybrid result was `UNRELATED` because the predicates are independent. No memory status, validity, conflict, or decision rows are written.
+
 ## 2026-12-01 — Batch 06A
 
 Diagnosed the NLI failure as an incomplete local cache: the pinned snapshot had configuration/tokenizer metadata but no weight file. No active offline environment variables were present; Hugging Face Hub was 2.5.0 and 119,604,273,152 bytes were free before retrieval. Retrieved only required public model artifacts into ignored `model_cache/`, including `model.safetensors` (567,605,820 bytes), for revision `fa2804872c3b4bd748f38c0185cc85775361e735`. `scripts/check_nli.py` pins the revision and prohibits remote code and network lookup. Strict offline CPU inference succeeded with labels `{0: contradiction, 1: entailment, 2: neutral}`: entailment for the version paraphrase; contradiction for exclusive-version, unrelated cafeteria, competing sole-manager, explicit-negation, and same-server different-version/time fixtures; neutral for development versus production context. This validates only model availability/behavior; no contradiction engine or lifecycle change was added.
