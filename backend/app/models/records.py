@@ -170,3 +170,12 @@ class IngestionRequest(Base):
     payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     memory_id: Mapped[str] = mapped_column(ForeignKey("memories.id", ondelete="RESTRICT"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
+
+class ResolutionExecution(Base):
+    __tablename__ = "resolution_executions"
+    id: Mapped[str] = mapped_column(UUID, primary_key=True, default=uuid_value)
+    execution_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    decision_id: Mapped[str | None] = mapped_column(ForeignKey("resolution_decisions.id", ondelete="RESTRICT"))
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
