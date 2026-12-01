@@ -26,7 +26,7 @@ class ProposalBuilder:
         raw = (memory.additional_metadata or {}).get(field)
         try:
             kind = BoundaryKind(raw)
-            if (value is None) == (kind == BoundaryKind.KNOWN): return kind
+            if (value is not None) == (kind == BoundaryKind.KNOWN): return kind
         except (TypeError, ValueError): pass
         return BoundaryKind.UNKNOWN
 

@@ -1,5 +1,7 @@
 # Architecture
 
+Batch 08C-2 connects the existing components without adding a public mutation route: `MemoryPipeline -> IngestionService -> ConflictIntegrationService (embedding/candidates/contradiction/conflicts) -> TemporalEngine -> ResolutionPlanner -> ProposalBuilder/Repository -> ApprovalProvider -> ResolutionExecutor`. Analysis model calls occur before executor transactions. The pipeline persists the original proposed action and, when it lacks authority, separately persists/executes a `DEFER_FOR_REVIEW` proposal so review state is auditable without treating a proposed mutation as successful.
+
 Batch 08A adds a pure typed resolution planner after temporal/conflict analysis. It returns planned changes only; execution is a future boundary.
 
 Batch 08B-P2 adds a narrow transactional execution boundary: persisted proposal -> integrity/fingerprint validation -> trusted approval and stale-state validation -> handler dispatch. The planner and ordinary ingestion cannot invoke a caller-defined mutation path. Only `DEFER_FOR_REVIEW` is currently dispatched to a handler; lifecycle handlers are intentionally pending.

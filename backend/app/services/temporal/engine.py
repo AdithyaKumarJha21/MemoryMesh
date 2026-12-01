@@ -3,14 +3,24 @@ from datetime import datetime
 from sqlalchemy import select
 from app.models.enums import MemoryStatus
 from app.models.records import Conflict, Memory
-from app.schemas.temporal import EffectiveState, IntervalRelation, TemporalAssessment, TimelineResult, TransitionProposal, TransitionType
+from app.schemas.temporal import BoundaryKind, EffectiveState, IntervalRelation, TemporalAssessment, TimelineResult, TransitionProposal, TransitionType
 from app.services.contradiction.engine import PropertyRegistry
 from app.services.temporal.intervals import effective, relation
 
 class TemporalEngine:
  def __init__(self, properties=None): self.properties=properties or PropertyRegistry()
  def assess(self, existing:Memory, incoming:Memory, reference_at:datetime)->TemporalAssessment:
-  rel=relation(existing.valid_from,existing.valid_until,incoming.valid_from,incoming.valid_until); es,is_=effective(existing.valid_from,existing.valid_until,reference_at),effective(incoming.valid_from,incoming.valid_until,reference_at)
+  def boundary(memory, field):
+   value=memory.valid_from if field=="valid_from_boundary" else memory.valid_until
+   raw=(memory.additional_metadata or {}).get(field)
+   try:
+    kind=BoundaryKind(raw)
+    if (value is not None)==(kind==BoundaryKind.KNOWN): return kind
+   except (TypeError, ValueError): pass
+   return BoundaryKind.UNKNOWN
+  existing_from,existing_until=boundary(existing,"valid_from_boundary"),boundary(existing,"valid_until_boundary")
+  incoming_from,incoming_until=boundary(incoming,"valid_from_boundary"),boundary(incoming,"valid_until_boundary")
+  rel=relation(existing.valid_from,existing.valid_until,incoming.valid_from,incoming.valid_until,existing_from,existing_until,incoming_from,incoming_until); es,is_=effective(existing.valid_from,existing.valid_until,reference_at,existing_from,existing_until),effective(incoming.valid_from,incoming.valid_until,reference_at,incoming_from,incoming_until)
   same=existing.entity_id==incoming.entity_id and self.properties.key(existing)==self.properties.key(incoming) and existing.context_json==incoming.context_json
   intent=incoming.additional_metadata.get("change_intent") if incoming.additional_metadata else None; transition=TransitionType.NO_TRANSITION; proposal=None; reasons=[]; review=False
   if not same: transition=TransitionType.NO_TRANSITION; reasons=["DIFFERENT_SCOPE"]

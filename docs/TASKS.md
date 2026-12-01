@@ -1,5 +1,7 @@
 # 15-Batch Roadmap
 
+Batch 08C-2 is implemented: the production `MemoryPipeline` connects ingestion through persisted execution with conservative policy approval and durable safe deferral. Batch 08C-3 end-to-end acceptance remains outstanding.
+
 Batch 08A final validation is complete. Batch 08B-P5 implements persisted-proposal, trusted-approval execution for all seven resolution actions: `INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW`.
 
 Batch 08B-P6 final persisted-execution diagnostic passed all 24 scenarios; automatic resolution integration remains out of scope.

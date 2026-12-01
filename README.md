@@ -1,5 +1,11 @@
 # MemoryMesh
 
+## Batch 08C-2 production pipeline
+
+`MemoryPipeline.process(...)` is the reusable ingestion-to-resolution operation. It composes ingestion, embedding/candidate analysis, contradiction/conflict analysis, temporal assessment, planning, executable-proposal persistence, approval validation, and transactional execution. Its typed result distinguishes the proposed action from the action actually committed, exposes model availability/degradation, reason codes, conflict/candidate references, and review state.
+
+Only persisted `VERIFIED_RECORD` evidence with `verification_status=VERIFIED` can support the narrow deterministic internal-policy actions: `INSERT_NEW`, `COEXIST`, `REPLACE`, and exact `MERGE_DUPLICATE`. Ordinary ingestion, similarity, and NLI output never self-authorize mutation; unsafe cases retain their proposal and receive a durable `DEFER_FOR_REVIEW` execution. `MODIFY` and `REJECT` require the existing internal local-review continuation with the exact persisted proposal fingerprint and approval ID. This is not full authentication or complete multi-tenant isolation.
+
 ## Batch 08B-P2 executor foundation
 
 Resolution execution now accepts only an execution ID, persisted proposal ID, expected proposal fingerprint, and (for authoritative actions) persisted approval ID. The executor reloads and validates the durable proposal, approval, evidence, scope, versions, lifecycle state, and temporal preconditions. `DEFER_FOR_REVIEW` is the only implemented handler; the other six actions return `HANDLER_NOT_IMPLEMENTED` after validation and make no lifecycle changes.

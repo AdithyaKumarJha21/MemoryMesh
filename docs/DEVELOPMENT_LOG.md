@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-02 — Batch 08C-2 production resolution pipeline
+
+Added `MemoryPipeline` and its typed result contract. The pipeline uses existing ingestion, conflict integration, temporal reasoning, planner, proposal builder/repository, approval provider, and transactional executor. Internal policy accepts only persisted `VERIFIED_RECORD` evidence marked `VERIFIED` for narrow deterministic actions; ordinary or model-only evidence safely defers. Fixed two discovered integration defects: known boundary metadata was incorrectly treated as unknown by proposal/temporal conversion, and a replayed ingestion could otherwise build a fresh stale proposal after a completed decision. Added migrated-SQLite integration coverage with synthetic fixtures; no public approval route or external factual verification is claimed.
+
 ## 2026-12-01 — Batch 08C-1 proposal construction
 
 Added a production `ProposalBuilder` that converts actual persisted planner output to deterministic executable proposals, records current state expectations through the existing repository, and safely emits deferred proposals for missing evidence, boundaries, canonical targets, refinement details, or equivalence. It neither approves nor executes. Smoke validation: 3 existing proposal tests passed.

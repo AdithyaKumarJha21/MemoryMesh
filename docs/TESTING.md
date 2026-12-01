@@ -1,5 +1,7 @@
 # Testing and Acceptance Matrix
 
+Batch 08C-2 adds `backend/tests/integration/test_memory_pipeline.py`, using disposable Alembic-head SQLite databases and explicitly synthetic verified/unverified sources. It covers verified automatic insertion/coexistence/replacement/duplicate consolidation, ordinary-source safe deferral, temporal ambiguity, model unavailability, exact local-review MODIFY/REJECT continuation, replay/no duplicate decision, stale approval refusal, reopen retrieval, workspace isolation, and execution-exception truthfulness. Focused result: 9 passed, 9 existing Alembic `path_separator` warnings; full suite: 101 passed, 54 warnings.
+
 Batch 08A validation: 20 planner diagnostic scenarios passed; boundary, idempotency, and Alembic-head persisted-state non-mutation tests passed.
 
 Batch 08B-P2 adds a migrated-disposable-SQLite executor integration suite. It covers persisted deferred execution, missing/tampered proposals, missing/revoked/mismatched approvals, action/target/workspace/evidence checks, stale version/temporal/status checks, legacy temporal rejection, unsupported-handler non-mutation, exact replay, execution-ID conflict, reopen replay, and injected rollback. Focused P2 result: 14 passed (the parameterized cases cover all 18 listed validation scenarios); Alembic emits the pre-existing `path_separator` deprecation warning.

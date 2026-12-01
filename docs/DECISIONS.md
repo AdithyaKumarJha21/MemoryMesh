@@ -1,5 +1,9 @@
 # Architecture Decisions
 
+32. **Conservative automatic pipeline authority (accepted):** `MemoryPipeline` may create an internal-policy approval only for a persisted verified-record source with `verification_status=VERIFIED`, persisted supporting evidence, and a deterministic eligible action. Similarity, NLI, extraction success, and ordinary ingestion are not authority. `MODIFY` and `REJECT` require the existing trusted local-review approval path.
+
+33. **Idempotent pipeline replay (accepted):** an exact ingestion replay with an already committed decision returns that decision rather than planning against mutated lifecycle state. An interrupted or uncommitted flow is reanalysed and still undergoes normal executor preconditions.
+
 27. **Persisted execution authority (accepted):** execution requests are identity-only. The executor reloads the fingerprinted durable proposal and, except for non-authoritative deferral, an eligible persisted trusted approval. Caller-supplied actions, target IDs, patches, and preconditions have no execution authority.
 
 28. **Conservative lifecycle activation (accepted):** an approved lifecycle action still must pass current-state checks. `INSERT_NEW`/`COEXIST` activate only current explicit intervals, schedule future intervals, retain expired intervals as historical, and reject unknown applicability. Context absence never establishes coexistence.

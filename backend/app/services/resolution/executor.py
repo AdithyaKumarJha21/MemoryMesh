@@ -542,6 +542,12 @@ class ResolutionExecutor:
                 resolution_action=ResolutionAction.DEFER_FOR_REVIEW,
                 decision_reason="Deferred by persisted transactional proposal",
                 policy_version=proposal.policy_version,
+                structured_decision_trace={
+                    "proposal_id": proposal.proposal_id,
+                    "proposal_fingerprint": proposal.fingerprint(),
+                    "evidence_ids": proposal.evidence_ids,
+                    "conflict_ids": proposal.conflict_ids,
+                },
                 requires_human_review=True,
             )
             self.session.add(decision)

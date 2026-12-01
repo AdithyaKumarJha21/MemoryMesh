@@ -1,5 +1,7 @@
 # Third-Party Disclosure Register
 
+Batch 08C-2 introduced no new third-party package, model, service, or runtime artifact. It reuses the existing disclosed local embedding/NLI adapters only as non-authoritative analysis components.
+
 ## Batch 06A validation update
 
 `cross-encoder/nli-deberta-v3-small` at revision `fa2804872c3b4bd748f38c0185cc85775361e735` has all required weights and tokenizer files in the ignored local cache. Real CPU inference and strict offline reproduction passed; the runtime label mapping is `{0: contradiction, 1: entailment, 2: neutral}`. This availability verification does not add a production contradiction engine.

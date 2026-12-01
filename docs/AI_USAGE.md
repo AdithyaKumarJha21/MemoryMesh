@@ -1,5 +1,7 @@
 # AI-Assisted Development Disclosure
 
+Batch 08C-2 uses the already disclosed local embedding/NLI adapters only as analysis inputs. ChatGPT/Codex assisted the orchestration and synthetic integration fixtures. No model score or generated assertion is treated as trusted authorization, and no new model, service, or third-party dependency was introduced.
+
 ChatGPT/Codex assisted Batch 01 documentation generation and environment inspection under the participant’s direction. The participant remains responsible for understanding, reviewing, testing, licensing, originality, security, claims, and submission. Future use will be logged truthfully with material artifacts/verification, without inventing hours, prompts, or implementation history. AI output is reviewed as suggestions, not evidence of performance.
 
 ## Batch 02

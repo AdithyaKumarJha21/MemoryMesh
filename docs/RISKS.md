@@ -1,5 +1,10 @@
 # Risks
 
+| Risk | Status | Mitigation / limitation |
+|---|---|---|
+| Automatic policy authority | High/known | Batch 08C-2 admits only persisted verified-record evidence and four deterministic action classes; it is not authentication, external verification, or general autonomous truth adjudication. |
+| Model availability | Known | Embedding/NLI unavailability is returned as degraded evidence; it never authorizes a mutation. |
+
 | Internal authorization boundary | High/medium | trusted planner authorizations are not production authentication; require a real authorization boundary before deployment |
 
 | Partial lifecycle implementation | High/known | Batch 08B-P3 implements `INSERT_NEW`, `COEXIST`, and `REJECT`; `REPLACE`, `MODIFY`, and `MERGE_DUPLICATE` remain intentionally unavailable |

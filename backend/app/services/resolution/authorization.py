@@ -20,4 +20,6 @@ class ApprovalProvider:
   self.session.add(approval);return approval
  def create_policy(self,approval):
   if approval.origin!="INTERNAL_POLICY" or not approval.evidence_ids: raise ValueError("policy approval requires persisted evidence")
+  proposal=self.session.query(ResolutionProposal).filter_by(fingerprint=approval.proposal_fingerprint).one_or_none()
+  if not proposal or proposal.incoming_memory_id!=approval.incoming_memory_id or proposal.workspace_id!=approval.workspace_id or proposal.action!=approval.authorized_action or sorted(proposal.payload_json.get("target_memory_ids", []))!=sorted(approval.target_memory_ids):raise ValueError("policy approval must bind persisted proposal")
   self.session.add(approval);return approval

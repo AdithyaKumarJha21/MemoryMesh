@@ -1,5 +1,11 @@
 # Memory Engine
 
+## Batch 08C-2 production pipeline
+
+`MemoryPipeline` is the production orchestration boundary: it ingests first, performs embedding/candidate/contradiction work outside lifecycle writes, assesses temporal state, plans, persists a typed executable proposal, then either obtains a bounded persisted internal-policy approval or defers. It does not grant authority from an embedding, NLI score, or ordinary source. Its idempotent ingestion replay returns the prior committed decision rather than rebuilding a proposal against post-execution state. A stale or failed execution reports failure and does not claim a committed action.
+
+Internal policy is intentionally limited to verified-record evidence and deterministic `INSERT_NEW`, `COEXIST`, `REPLACE`, and exact `MERGE_DUPLICATE` conditions. `MODIFY` and `REJECT` remain local trusted-review actions through `continue_local_review(proposal_id, approval_id)`. Missing verification, incomplete candidates, unknown/legacy temporal boundaries, or unsupported conditions become durable `DEFER_FOR_REVIEW` proposals. `KNOWN`, explicitly `UNBOUNDED`, and `UNKNOWN` boundaries are passed to the shared temporal interval utility; a null/unknown endpoint is never inferred to be indefinite.
+
 ## Batch 08A validation
 
 `INSERT_NEW`, `REPLACE`, `MODIFY`, `COEXIST`, `REJECT`, `MERGE_DUPLICATE`, and `DEFER_FOR_REVIEW` are proposal paths. Trusted authorization is an internal testable service boundary; ordinary ingestion cannot self-authorize. Explicit unbounded validity differs from unknown validity, and no planner proposal mutates storage.

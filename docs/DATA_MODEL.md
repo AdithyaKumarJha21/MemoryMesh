@@ -1,5 +1,7 @@
 # Conceptual Data Model and Lifecycle
 
+Batch 08C-2 adds no database table. It uses `ingestion_requests` for ingestion replay, immutable `resolution_proposals` for both candidate and safe-defer proposals, `resolution_approvals` only for durable verified-policy or local-review authority, and `resolution_executions`/`resolution_decisions` for committed replay state. Pipeline outcomes are typed API/service data, not a new persistence model.
+
 Temporal metadata distinguishes `KNOWN`, explicit `UNBOUNDED`, and `UNKNOWN` boundaries. Resolution proposals are transient and do not write decision rows.
 
 Batch 08B-P1/P2 persists immutable executable proposal payloads in `resolution_proposals` with proposal ID, workspace, incoming memory, action, canonical JSON, SHA-256 fingerprint, policy version, and creation time. `resolution_approvals` binds trusted local/internal approval metadata to that exact fingerprint. `resolution_executions` provides durable replay identity only after a committed execution. These records are not a full authentication or multi-tenant isolation system.
