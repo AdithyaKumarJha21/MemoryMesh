@@ -1,0 +1,23 @@
+# Memory Engine
+
+Embeddings retrieve top-k semantically related candidates with cosine similarity; structured entity/predicate filters are unioned in. Similarity is a retrieval signal, not equivalence. A replaceable embedding adapter exposes `embed(text)->vector`, records model/version, caches model initialization, validates empty input, and returns an explicit unavailable state on failure. Regenerate embeddings after normalizer/model changes.
+
+The hybrid classifier compares normalized facts, contexts, and validity overlap before optional NLI. NLI returns entailment/contradiction/neutral with direction recorded; it cannot decide lifecycle alone. Different environments, nonoverlapping intervals, multi-valued predicates, and historical transitions are coexistence candidates—not contradictions.
+
+All timestamps normalize to UTC. Validity is `[valid_from, valid_until)`: a fact is eligible at `t` when `from <= t < until` (unbounded ends allowed). `source_event_at` means reported/observed time; `ingested_at` means system knowledge time. A late older event cannot displace a newer active interval. A future fact is SCHEDULED until its start. Missing effective date is conservative: no automatic replacement without policy-supported evidence.
+
+Resolution pseudocode:
+
+```text
+validate -> extract/normalize -> candidates(entity,predicate,semantic top-k)
+for candidate: compare fact/context/interval; add NLI and provenance evidence
+if equivalent: MERGE_DUPLICATE
+elif conflict + same context + overlap + reliable temporal transition: REPLACE/MODIFY
+elif conflict + distinguishable context/time/multi-value: COEXIST
+elif reliable contrary evidence defeats incoming claim: REJECT
+elif conflict unresolved: DEFER_FOR_REVIEW
+else: INSERT_NEW
+transactionally persist outcome, evidence/conflict/events; return explanation
+```
+
+Source reliability is a configurable ordinal/policy signal based on declared source type, corroboration, recency relevance, and review—not a truth probability. Memory confidence is transparent support strength; show factors and policy version. Retrieval filters workspace, requested time, context and status, penalizes unresolved conflict, then ranks relevance/evidence. It never mutates records.

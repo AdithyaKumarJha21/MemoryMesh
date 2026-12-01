@@ -1,0 +1,7 @@
+# AI-Assisted Development Disclosure
+
+ChatGPT/Codex assisted Batch 01 documentation generation and environment inspection under the participant’s direction. The participant remains responsible for understanding, reviewing, testing, licensing, originality, security, claims, and submission. Future use will be logged truthfully with material artifacts/verification, without inventing hours, prompts, or implementation history. AI output is reviewed as suggestions, not evidence of performance.
+
+## Batch 02
+
+ChatGPT/Codex assisted repository setup, dependency installation, FastAPI/React scaffold implementation, automated tests, model diagnostic setup, browser validation, and documentation updates. The participant must review code and licenses; all reported commands and results were actually observed.

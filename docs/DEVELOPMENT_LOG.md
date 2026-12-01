@@ -1,0 +1,15 @@
+# Development Log
+
+## 2026-12-01 — Batch 02
+
+Initialized local Git (identity was already configured) and created an initial Batch 02 commit, added ignore and environment templates, created `.venv` with Python 3.14, and installed core/development/AI dependency groups. `pip check` passed. Created the FastAPI health/readiness scaffold, local React/Vite/Tailwind shell, diagnostics, and startup scripts. Backend test run: 7 passed in 2.58s on the final run. Frontend TypeScript check and production build passed after adding standard React type declarations. Local backend `/api/v1/health`, `/api/v1/ready`, and `/openapi.json` were HTTP-verified. Browser inspection at `http://localhost:5173` verified frontend-to-backend connection and truthful capability labels; servers were stopped after validation.
+
+The embedding model loaded on CPU, produced 384-dimensional vectors, and reported cosine similarities 0.9208 (paraphrase), 0.9721 (version change), and 0.0446 (unrelated). The selected NLI model metadata downloaded but its weights were unavailable in the local cache; no NLI inference result is claimed. This leaves Batch 02 partially complete.
+
+## 2026-12-01 — Batch 01 Validation
+
+Final document checks confirmed all 20 required documents, official-output mapping, P0 requirement-to-test mapping, and no application directories beyond `docs`.
+
+## 2026-12-01 — Batch 01
+
+Created the master specification documents and persistent agent guidance. Inspected workspace and development commands without installation, model download, or application scaffolding. Observed Python 3.14.0, Node 24.11.1, npm 11.18.0 via `npm.cmd`, Git 2.52.0, VS Code command availability, and Windows 10 Home Single Language. WMI/system memory/GPU inspection was permission-restricted; record is incomplete. Batch 01 completion is contingent on final consistency review recorded below.

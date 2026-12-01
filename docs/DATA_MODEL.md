@@ -1,0 +1,19 @@
+# Conceptual Data Model and Lifecycle
+
+`Entity(id, workspace_id, canonical_name, type)` has many `Memory`. `Memory(id, workspace_id, statement, normalized_statement, subject_entity_id, predicate, object_value, context_json, source_event_at, ingested_at, valid_from, valid_until, status, confidence, embedding_ref, model_version, version, decision_id)` references one primary entity and one decision. `Source(id, name, type, reliability_policy, external_ref)` has many `Evidence(id, memory_id, source_id, excerpt, observed_at, independence_key)`. `ResolutionDecision(id, action, rationale, policy_version, created_at)` has input/outcome memories. `Conflict(id, left_memory_id, right_memory_id, classification, status, decision_id)` records detected conflicts. `MemoryRelationship(id, from_memory_id, to_memory_id, type)` and `Dependency(id, upstream_memory_id, downstream_memory_id, impact_status)` form the derived graph. `LifecycleEvent` and `AuditEvent` append immutable change history.
+
+Primary keys are UUIDs; foreign keys are enforced. Index `(workspace_id, subject_entity_id, predicate, status)`, validity bounds, source event time, and conflict pair; unique canonical entity per workspace/type and idempotency key per ingestion request. Validate nonblank bounded text, UTC timestamps, `valid_from < valid_until` if bound exists, score range 0–1, allowed enums, and no self relationship except explicitly configured types. Persist memory, evidence, decision, interval closure, conflict, relationships and audit in one transaction. Embeddings may be stored separately/serialized but are invalidated on model-version change.
+
+Statuses: `ACTIVE` eligible now; `SUPERSEDED` historically preserved; `PENDING_VERIFICATION` insufficient evidence; `DISPUTED` unresolved overlap; `REJECTED` retained audit-only claim; `SCHEDULED` future effective; `EXPIRED` interval ended. Status is not action, relationship, or conflict status.
+
+| Action/outcome | Result |
+|---|---|
+| INSERT_NEW | no related eligible memory |
+| MERGE_DUPLICATE | equivalent claim adds evidence, no duplicate active fact |
+| REPLACE | close old interval, mark superseded, activate supported successor |
+| MODIFY | create linked refinement/version, preserve prior text |
+| COEXIST | retain both due to context/time/multi-value distinction |
+| REJECT | preserve incoming record/audit but do not trust active knowledge |
+| DEFER_FOR_REVIEW | pending/disputed records and conflict |
+
+Allowed: ACTIVE→SUPERSEDED/EXPIRED/DISPUTED; SCHEDULED→ACTIVE; PENDING→ACTIVE/REJECTED/DISPUTED; DISPUTED→ACTIVE/REJECTED after review. Prohibited: delete historical evidence to “replace”; activate future fact early; overwrite original source statement. Human review appends an event and new decision, reopening/adjusting intervals rather than erasing history.

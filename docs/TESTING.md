@@ -1,0 +1,16 @@
+# Testing and Acceptance Matrix
+
+Unit-test normalization, intervals, policy branches, source/evidence aggregation, repositories and graph derivation. Integration-test API/database transactions, restart behavior and real configured embedding/NLI adapters (with small licensed models only after Batch 02 verification). Use deterministic test doubles only for isolated failures.
+
+| P0 requirement | Acceptance tests |
+|---|---|
+| FR-001/002 | TEST-ING-01 valid claim; TEST-ING-02 malformed/malicious input; TEST-ING-03 missing metadata |
+| FR-003 | TEST-DB-01 transaction rollback; TEST-DB-02 restart persistence; TEST-DB-03 idempotency |
+| FR-004/005 | TEST-SEM-01 paraphrase; TEST-CON-01 clear contradiction; TEST-CON-02 unrelated memory; TEST-MDL-01 unavailable model |
+| FR-006 | TEST-RES-01 replace; 02 modify; 03 coexist; 04 reject; 05 defer; 06 duplicate merge |
+| FR-007 | TEST-TMP-01 historical; 02 future; 03 late arrival; 04 overlap; 05 unknown date |
+| FR-008 | TEST-PROV-01 reliable vs weak; TEST-PROV-02 independent/repeated evidence |
+| FR-009 | TEST-QRY-01 context/time filters; TEST-QRY-02 no mutation; TEST-QRY-03 empty result |
+| FR-010 | TEST-GPH-01 reconstructed graph; TEST-GPH-02 dependency impact |
+
+Mandatory scenarios also cover environments, equal credibility, multi-value properties, incorrect extraction, database failure, missing context/source, and conflicting intervals. `TEST-INT-01` demonstrates deliberately conflicting claims end-to-end. No tests have run in Batch 01.

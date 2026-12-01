@@ -1,0 +1,21 @@
+# 15-Batch Roadmap
+
+| Batch | Objective/deliverables | Dependencies/testing | Status/risk/evidence |
+|---|---|---|---|
+| 01 | Specification and instructions | document consistency review | COMPLETE; scope risk; docs |
+| 02 | repo, environment validation, backend/frontend scaffold | 01; smoke checks | PARTIALLY_COMPLETE; all foundation checks pass, NLI weights/inference pending; see ENVIRONMENT/DEVELOPMENT_LOG |
+| 03 | ORM/schema/repositories | 02; DB tests | NOT_STARTED; schema churn; migrations/tests |
+| 04 | validated ingestion/extraction | 03; unit tests | NOT_STARTED; extraction quality; fixtures |
+| 05 | embeddings/candidates/duplicates | 04; model integration | NOT_STARTED; CPU/model license; metrics |
+| 06 | NLI + structured contradiction | 05; classified fixtures | NOT_STARTED; false conflicts; test report |
+| 07 | intervals/history/scheduling | 03/06; temporal tests | NOT_STARTED; edge cases; tests |
+| 08 | resolution outcomes | 06/07; decision tests | NOT_STARTED; policy ambiguity; audit |
+| 09 | provenance/confidence/explanations | 08; evidence tests | NOT_STARTED; calibration; rationale |
+| 10 | retrieval/graph/dependencies | 09; query/graph tests | NOT_STARTED; graph drift; rebuild test |
+| 11 | integrated API | 10; integration tests | NOT_STARTED; contract mismatch; API report |
+| 12 | dashboard/visualization | 11; UI checks | NOT_STARTED; time/accessibility; walkthrough |
+| 13 | prioritized enhancements/review | 12; E2E | NOT_STARTED; scope creep; E2E evidence |
+| 14 | baseline/evaluation/optimization | 13; held-out tests | NOT_STARTED; invalid metrics; raw report |
+| 15 | demo/docs/submission | 14; checklist | NOT_STARTED; portal changes; verified package |
+
+Each batch completes only after its deliverables, acceptance criteria, testing, risk review, and evidence are recorded. Schedule target: Dec 1 batches 01–04; Dec 2 05–08; Dec 3 09–11; Dec 4 12–13; Dec 5 14; Dec 6 15. P0 completion takes precedence over P1/P2.

@@ -1,0 +1,47 @@
+# MemoryMesh
+
+**Memory that evolves, reasons, and remembers responsibly.**
+
+MemoryMesh is a proposed conflict-aware, long-term memory engine for AI agents. It will ingest claims as structured, time-bounded, sourced memories; detect duplicate or conflicting claims; preserve history; and retrieve the evidence appropriate to a context and point in time.
+
+Built for SpectoV National Hackathon 2026 (SNH'26), Artificial Intelligence track, problem `SNH-AI-03`: Conflict-Aware Long-Term AI Memory. The primary demonstration uses fictional enterprise IT knowledge such as server runtimes and deployment environments. Target users are AI-agent developers, enterprise-assistant teams, knowledge-management teams, and IT operations.
+
+The proposed architecture is a Python/FastAPI modular monolith with SQLite as the authoritative store, NetworkX as a reconstructable derived graph, lightweight semantic/NLI adapters, and a React/TypeScript dashboard. Planned features include source provenance, temporal intervals, explainable lifecycle decisions, context-aware retrieval, historical queries, conflict review, graph exploration, and evaluation against a conventional retrieval baseline.
+
+## Current status
+
+**Batch 02 foundation is implemented and verified, with NLI model artifact validation pending.** The project now has a local FastAPI scaffold, a React/Vite/Tailwind application shell, typed frontend API client, project-local Python environment, and automated backend tests. It does **not** yet contain a memory schema, ingestion, retrieval, contradiction, temporal, graph, or resolution engine.
+
+## Local development
+
+From the project root, create/recreate the Python environment and install dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-ai.txt
+```
+
+Start the backend at `http://127.0.0.1:8000` (OpenAPI: `/docs`):
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
+```
+
+Start the frontend at `http://localhost:5173`:
+
+```powershell
+Set-Location frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+Run checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend\tests -q
+.\.venv\Scripts\python.exe scripts\check_models.py
+Set-Location frontend; npm.cmd run typecheck; npm.cmd run build
+```
+
+The model diagnostic is opt-in and loads/downloads model artifacts into the configured Hugging Face cache; it is not part of automated tests. Read [PROJECT_SPEC.md](docs/PROJECT_SPEC.md), [ENVIRONMENT.md](docs/ENVIRONMENT.md), and [TASKS.md](docs/TASKS.md) for scope and current limitations.

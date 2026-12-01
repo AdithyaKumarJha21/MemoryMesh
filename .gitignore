@@ -1,0 +1,45 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# JavaScript
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# Environment, secrets, and runtime state
+.env
+.env.local
+.env.*.local
+!.env.example
+*.key
+*.pem
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.log
+tmp/
+temp/
+model_cache/
+models/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+*.swp

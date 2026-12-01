@@ -1,0 +1,5 @@
+# Frontend Specification
+
+React/TypeScript/Tailwind/Vite is proposed. Navigation: Dashboard, Ingest, Memory Explorer, Conflict Center, Query Playground, Graph, Timeline, Sources, and Settings. Dashboard shows counts and explicit model availability; never presents estimates as facts. Ingest previews extracted fact, fields, and decision explanation. Explorer shows original statement, interval, sources, versions, and audit events. Conflict Center compares evidence and supports reviewed outcomes. Query Playground selects context/time and displays result provenance. Graph and timeline expose relationships and historical transitions.
+
+Core workflow: submit fictional claim → inspect outcome/explanation → resolve or review conflict → query current/historical state → inspect evidence/graph. Accessibility: keyboard navigability, visible focus, semantic labels, color-independent conflict status, contrast, readable timestamps/tooltips, and non-graph textual equivalents. Empty/error/model-unavailable states are first-class.
