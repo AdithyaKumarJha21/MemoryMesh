@@ -179,3 +179,20 @@ class ResolutionExecution(Base):
     decision_id: Mapped[str | None] = mapped_column(ForeignKey("resolution_decisions.id", ondelete="RESTRICT"))
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
+
+class ResolutionApproval(Base):
+    __tablename__ = "resolution_approvals"
+    id: Mapped[str] = mapped_column(UUID, primary_key=True, default=uuid_value)
+    approval_id: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    workspace_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    incoming_memory_id: Mapped[str] = mapped_column(ForeignKey("memories.id", ondelete="RESTRICT"), nullable=False)
+    target_memory_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    authorized_action: Mapped[str] = mapped_column(String(64), nullable=False)
+    origin: Mapped[str] = mapped_column(String(64), nullable=False)
+    trusted_actor: Mapped[str] = mapped_column(String(256), nullable=False)
+    evidence_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    proposal_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    approval_state: Mapped[str] = mapped_column(String(32), default="APPROVED", nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(UtcDateTime())
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utc_now, nullable=False)
