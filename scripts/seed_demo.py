@@ -68,7 +68,10 @@ def main():
             row = ProposalRepository(session).save(proposal, "demo"); session.flush(); approval = ResolutionApproval(approval_id=f"approval-{name}", workspace_id="demo", incoming_memory_id=incoming, target_memory_ids=target_ids, authorized_action=action.value, origin="LOCAL_OPERATOR_REVIEW", trusted_actor="DEMO_LOCAL_OPERATOR", evidence_ids=[evidence_id], rationale="SYNTHETIC TRUSTED REVIEW: exact proposal approved for demo.", proposal_fingerprint=row.fingerprint, approval_state="APPROVED"); ApprovalProvider(session).create_local_review(approval); session.commit(); return ResolutionExecutor(session).execute(ExecutionRequest(execution_id=f"execution-{name}", proposal_id=proposal.proposal_id, expected_proposal_fingerprint=row.fingerprint, approval_id=approval.approval_id)).model_dump(mode="json")
         modify = reviewed(review.id, ResolutionAction.MODIFY, [current_id], [Change(field="object_type", expected=None, replacement="runtime")], "demo-review-evidence", "modify")
         reject = reviewed(rejected.id, ResolutionAction.REJECT, [], [], "demo-reject-evidence", "reject")
-        print({"database": str(DB), "base": base.model_dump(mode="json"), "replacement": replacement.model_dump(mode="json"), "coexist": coexist.model_dump(mode="json"), "future": future.model_dump(mode="json"), "duplicate": duplicate.model_dump(mode="json"), "untrusted_conflict": conflict.model_dump(mode="json"), "modify": modify, "reject": reject})
+        duplicate_memory = session.get(Memory, duplicate.incoming_memory_id)
+        duplicate_evidence = session.scalar(select(Evidence).where(Evidence.memory_id == duplicate_memory.id))
+        merge = reviewed(duplicate_memory.id, ResolutionAction.MERGE_DUPLICATE, [current_id], [], duplicate_evidence.id, "merge")
+        print({"database": str(DB), "base": base.model_dump(mode="json"), "replacement": replacement.model_dump(mode="json"), "coexist": coexist.model_dump(mode="json"), "future": future.model_dump(mode="json"), "duplicate": duplicate.model_dump(mode="json"), "merge": merge, "untrusted_conflict": conflict.model_dump(mode="json"), "modify": modify, "reject": reject})
     engine.dispose()
 
 
