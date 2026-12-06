@@ -2,7 +2,7 @@
 
 ## Final MVP backend
 
-The backend exposes a usable local API under `/api/v1` for ingestion, contextual retrieval, provenance/history, conflicts, graph, timeline, sources, dashboard statistics, and trusted local review. Initialize an isolated synthetic demo with `python scripts/seed_demo.py`; start with `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`. See `docs/FRONTEND_API_CONTRACT.md` for request/response examples. The frontend remains a scaffold and requires UI integration.
+The backend exposes a usable local API under `/api/v1` for ingestion, contextual retrieval, provenance/history, conflicts, graph, timeline, sources, dashboard statistics, and trusted local review. The React/TypeScript frontend is an interactive local operator console with Overview, Ingest Memory, Memory Explorer, Conflict Center, Knowledge Graph, Timeline, Query Playground, Sources, and Evaluation views. Initialize an isolated synthetic demo with `python scripts/seed_demo.py`; start the backend with `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`, then start the frontend with `Set-Location frontend; npm.cmd run dev`. See `docs/FRONTEND_API_CONTRACT.md` for request/response examples.
 
 ## Batch 08C-2 production pipeline
 
@@ -50,7 +50,7 @@ The proposed architecture is a Python/FastAPI modular monolith with SQLite as th
 
 **Batch 03 persistence foundation is implemented.** SQLite migrations, SQLAlchemy records, repositories, and persistence tests are available. Ingestion, AI reasoning, automatic lifecycle decisions, graph traversal, and memory-management APIs remain unimplemented. NLI weight validation remains pending.
 
-Batch 04 adds an internal deterministic ingestion service for supported runtime-version claims. It stores accepted claims as `PENDING_VERIFICATION`; it does not perform duplicate detection, contradiction detection, or automatic replacement.
+The current MVP includes the persisted ingestion-to-resolution pipeline and the complete frontend console. The demo UI is intentionally local and transparent: it shows degraded model/readiness state, proposal and review boundaries, provenance, temporal intervals, and persisted outcomes without pretending that local review is production authentication or that all tenants are isolated.
 
 ## Local development
 
