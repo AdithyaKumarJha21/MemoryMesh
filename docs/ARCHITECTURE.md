@@ -1,5 +1,7 @@
 # Architecture
 
+The MVP API is a thin FastAPI adapter over existing services. SQLite remains authoritative; graph responses are rebuilt from persisted entities, memories, evidence, conflicts, and directed relationships. No graph database, authentication service, or new AI model was introduced.
+
 Batch 08C-2 connects the existing components without adding a public mutation route: `MemoryPipeline -> IngestionService -> ConflictIntegrationService (embedding/candidates/contradiction/conflicts) -> TemporalEngine -> ResolutionPlanner -> ProposalBuilder/Repository -> ApprovalProvider -> ResolutionExecutor`. Analysis model calls occur before executor transactions. The pipeline persists the original proposed action and, when it lacks authority, separately persists/executes a `DEFER_FOR_REVIEW` proposal so review state is auditable without treating a proposed mutation as successful.
 
 Batch 08A adds a pure typed resolution planner after temporal/conflict analysis. It returns planned changes only; execution is a future boundary.

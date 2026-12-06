@@ -1,6 +1,6 @@
 from __future__ import annotations
 from collections.abc import Generator
-from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy import Engine, create_engine, event, inspect, text
 from sqlalchemy.engine import URL
 from pathlib import Path
 from sqlalchemy.orm import Session, sessionmaker
@@ -31,3 +31,12 @@ def database_ready(engine: Engine) -> bool:
         with engine.connect() as connection: connection.execute(text("SELECT 1"))
         return True
     except Exception: return False
+
+def database_schema_ready(engine: Engine) -> bool:
+    try:
+        with engine.connect() as connection:
+            tables = set(inspect(connection).get_table_names())
+            required = {"alembic_version", "entities", "sources", "memories", "evidence", "resolution_proposals"}
+            return required.issubset(tables) and connection.execute(text("SELECT version_num FROM alembic_version")).scalar() is not None
+    except Exception:
+        return False

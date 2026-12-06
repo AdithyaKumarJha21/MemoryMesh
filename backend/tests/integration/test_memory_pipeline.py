@@ -155,7 +155,7 @@ def test_duplicate_incorporation_and_workspace_isolation(database):
     assert result.proposed_action == ResolutionAction.MERGE_DUPLICATE and result.executed_action == ResolutionAction.MERGE_DUPLICATE
     repeated = pipeline(session).process(**ingest_kwargs("Python 3.10", valid_from=duplicate_start), source_name="verified fixture", idempotency_key="duplicate", reference_at=NOW)
     assert repeated.processing_status.value == "PROCESSED" and repeated.execution_status == "ALREADY_APPLIED"
-    isolated = pipeline(session).process(**ingest_kwargs("Python 3.11", context={"environment": "testing"}), source_name="verified fixture", workspace_id="other", idempotency_key="isolated", reference_at=NOW)
+    isolated = pipeline(session).process(**ingest_kwargs("Python 3.11", context={"environment": "testing"}), source_name="verified fixture", workspace_id="isolated", idempotency_key="isolated", reference_at=NOW)
     assert "other" not in isolated.affected_memory_ids
 
 

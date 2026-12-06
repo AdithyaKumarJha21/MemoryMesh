@@ -1,4 +1,6 @@
-# Proposed API
+# MemoryMesh API
+
+The local MVP API is implemented under `/api/v1`; OpenAPI is generated from typed route contracts. The local review header is a configured single-user demo boundary, not authentication.
 
 All JSON endpoints are versioned `/api/v1`; contracts are proposed, not implemented. Errors return `{code,message,request_id,details?}` without secrets or stack traces.
 

@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-12-06 — Final MVP backend vertical slice
+
+Added typed FastAPI routes for ingestion, memory/history/provenance, contextual query, conflicts, proposals/local review, graph, timeline, sources, dashboard statistics, and explicit evaluation-unavailable status. Added read-only retrieval, provenance traversal, and graph projection services; readiness now checks the Alembic head schema. Added isolated `scripts/seed_demo.py` and `docs/FRONTEND_API_CONTRACT.md`. The existing runtime database is preserved; demo initialization targets `data/demo_memorymesh.db` only.
+
 ## 2026-12-02 — Batch 08C-2 production resolution pipeline
 
 Added `MemoryPipeline` and its typed result contract. The pipeline uses existing ingestion, conflict integration, temporal reasoning, planner, proposal builder/repository, approval provider, and transactional executor. Internal policy accepts only persisted `VERIFIED_RECORD` evidence marked `VERIFIED` for narrow deterministic actions; ordinary or model-only evidence safely defers. Fixed two discovered integration defects: known boundary metadata was incorrectly treated as unknown by proposal/temporal conversion, and a replayed ingestion could otherwise build a fresh stale proposal after a completed decision. Added migrated-SQLite integration coverage with synthetic fixtures; no public approval route or external factual verification is claimed.

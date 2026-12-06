@@ -1,5 +1,7 @@
 # Testing and Acceptance Matrix
 
+`test_mvp_api.py` validates fresh Alembic-head initialization, readiness, dashboard statistics, memory/provenance/source/conflict responses, graph direction, timeline, current/historical boundary retrieval, and refusal to impersonate a verified source. Focused result: 3 passed with only existing Alembic deprecation warnings. Final backend regression: 104 passed, 57 warnings in 58.21 seconds; warnings are the existing Alembic `path_separator` deprecation.
+
 Batch 08C-2 adds `backend/tests/integration/test_memory_pipeline.py`, using disposable Alembic-head SQLite databases and explicitly synthetic verified/unverified sources. It covers verified automatic insertion/coexistence/replacement/duplicate consolidation, ordinary-source safe deferral, temporal ambiguity, model unavailability, exact local-review MODIFY/REJECT continuation, replay/no duplicate decision, stale approval refusal, reopen retrieval, workspace isolation, and execution-exception truthfulness. Focused result: 9 passed, 9 existing Alembic `path_separator` warnings; full suite: 101 passed, 54 warnings.
 
 Batch 08A validation: 20 planner diagnostic scenarios passed; boundary, idempotency, and Alembic-head persisted-state non-mutation tests passed.

@@ -1,5 +1,9 @@
 # Memory Engine
 
+## Backend MVP integration
+
+The HTTP surface delegates to `MemoryPipeline`, `RetrievalService`, `ProvenanceService`, `GraphService`, and the existing temporal utilities. Retrieval filters by workspace/context/property and evaluates persisted boundary kinds with the shared half-open interval utility. It excludes rejected and incorporated SUPPORTS/REFINES records from ordinary authoritative results while retaining them in provenance/history. Confidence is qualitative (`VERIFIED`, `SUPPORTED`, or `UNKNOWN`); no probability is fabricated.
+
 ## Batch 08C-2 production pipeline
 
 `MemoryPipeline` is the production orchestration boundary: it ingests first, performs embedding/candidate/contradiction work outside lifecycle writes, assesses temporal state, plans, persists a typed executable proposal, then either obtains a bounded persisted internal-policy approval or defers. It does not grant authority from an embedding, NLI score, or ordinary source. Its idempotent ingestion replay returns the prior committed decision rather than rebuilding a proposal against post-execution state. A stale or failed execution reports failure and does not claim a committed action.

@@ -1,5 +1,9 @@
 # MemoryMesh
 
+## Final MVP backend
+
+The backend exposes a usable local API under `/api/v1` for ingestion, contextual retrieval, provenance/history, conflicts, graph, timeline, sources, dashboard statistics, and trusted local review. Initialize an isolated synthetic demo with `python scripts/seed_demo.py`; start with `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`. See `docs/FRONTEND_API_CONTRACT.md` for request/response examples. The frontend remains a scaffold and requires UI integration.
+
 ## Batch 08C-2 production pipeline
 
 `MemoryPipeline.process(...)` is the reusable ingestion-to-resolution operation. It composes ingestion, embedding/candidate analysis, contradiction/conflict analysis, temporal assessment, planning, executable-proposal persistence, approval validation, and transactional execution. Its typed result distinguishes the proposed action from the action actually committed, exposes model availability/degradation, reason codes, conflict/candidate references, and review state.

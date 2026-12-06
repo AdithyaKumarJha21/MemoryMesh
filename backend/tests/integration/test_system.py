@@ -14,13 +14,13 @@ def test_health_endpoint() -> None:
     assert response.json() == {"service": "MemoryMesh Test", "version": "0.1.0-test", "status": "healthy"}
 
 
-def test_readiness_is_truthful_about_unimplemented_engine() -> None:
+def test_readiness_reports_schema_and_engine_state() -> None:
     response = client().get("/api/v1/ready")
     body = response.json()
     assert response.status_code == 200
-    assert body["status"] == "scaffold_ready"
-    assert body["models"]["status"] == "unknown"
-    assert body["memory_engine"]["status"] == "not_implemented"
+    assert body["status"] in {"ready", "degraded"}
+    assert body["database"]["status"] in {"ready", "reachable", "unreachable"}
+    assert body["memory_engine"]["status"] in {"ready", "not_ready"}
 
 
 def test_openapi_schema_is_available() -> None:

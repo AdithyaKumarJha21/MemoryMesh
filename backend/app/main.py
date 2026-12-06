@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes.system import router as system_router
+from app.api.routes.mvp import router as mvp_router
 from app.core.config import Settings, get_settings
 from app.db.session import create_engine_for, make_session_factory
 import app.models  # register persistence metadata without creating tables
@@ -24,8 +25,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=active_settings.frontend_origins,
         allow_credentials=False,
-        allow_methods=["GET"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Local-Demo-Token", "X-Local-Review-Token"],
     )
 
     @app.exception_handler(ValueError)
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=400, content={"code": "validation_error", "message": str(exc)})
 
     app.include_router(system_router, prefix=active_settings.api_prefix)
+    app.include_router(mvp_router, prefix=active_settings.api_prefix)
     return app
 
 

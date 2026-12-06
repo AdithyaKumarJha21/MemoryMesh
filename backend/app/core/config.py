@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     model_cache_dir: str = "model_cache"
     model_device: str = "cpu"
     log_level: str = "INFO"
+    local_review_token: str | None = None
 
 
     @field_validator("api_prefix")

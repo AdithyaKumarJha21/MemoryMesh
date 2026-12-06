@@ -19,14 +19,14 @@ def embedding_text(memory: Memory) -> str:
  return f"entity={memory.entity_id}\npredicate={memory.predicate or ''}\nvalue={memory.object_value or ''}\ncontext={context}\nstatement={memory.normalized_statement or memory.raw_statement}"
 
 class EmbeddingService:
- def __init__(self, model_name="sentence-transformers/all-MiniLM-L6-v2"):
-  self.model_name=model_name; self._model=None; self._lock=threading.Lock()
+ def __init__(self, model_name="sentence-transformers/all-MiniLM-L6-v2", local_files_only=True, cache_folder="model_cache"):
+  self.model_name=model_name; self.local_files_only=local_files_only; self.cache_folder=cache_folder; self._model=None; self._lock=threading.Lock()
  def _load(self):
   if self._model is None:
    with self._lock:
     if self._model is None:
      from sentence_transformers import SentenceTransformer
-     self._model=SentenceTransformer(self.model_name,device="cpu",trust_remote_code=False)
+     self._model=SentenceTransformer(self.model_name,device="cpu",trust_remote_code=False,cache_folder=self.cache_folder,local_files_only=self.local_files_only)
   return self._model
  def embed(self,text:str)->list[float]:
   vector=np.asarray(self._load().encode(text,normalize_embeddings=True),dtype=float)

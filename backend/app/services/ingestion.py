@@ -54,7 +54,7 @@ class IngestionService:
                 if request.payload_hash != payload_hash: raise ValueError("idempotency key reused with a different payload")
                 return self.session.get(Memory,request.memory_id), True, fact
         if fact.requires_review or not fact.entity_name or not fact.predicate or not fact.object_value: return None, False, fact
-        key=normalized(fact.entity_name); entity=self.session.scalar(select(Entity).where(Entity.workspace_id=="default",Entity.entity_type==fact.entity_type,Entity.normalized_name==key))
+        key=normalized(fact.entity_name); entity=self.session.scalar(select(Entity).where(Entity.workspace_id==workspace_id,Entity.entity_type==fact.entity_type,Entity.normalized_name==key))
         if not entity: entity=Entity(workspace_id=workspace_id,canonical_name=fact.entity_name.strip(),normalized_name=key,entity_type=fact.entity_type); self.session.add(entity); self.session.flush()
         source=self.session.scalar(select(Source).where(Source.name==source_name))
         if not source: source=Source(name=source_name,source_type=SourceType.USER_INPUT); self.session.add(source); self.session.flush()
