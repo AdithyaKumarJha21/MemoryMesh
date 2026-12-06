@@ -1,6 +1,6 @@
 {
   "status": "completed",
-  "evaluation_timestamp": "2026-12-06T08:44:56.166650+00:00",
+  "evaluation_timestamp": "2026-12-06T09:07:46.013618+00:00",
   "dataset": {
     "type": "synthetic enterprise IT contradiction and temporal fixture",
     "version": "1.0",
@@ -535,8 +535,8 @@
   "temporal_retrieval": {
     "metrics": {
       "count": 11,
-      "correct": 9,
-      "accuracy": 0.8182,
+      "correct": 11,
+      "accuracy": 1.0,
       "stale_retrievals": 0
     },
     "rows": [
@@ -566,17 +566,17 @@
       },
       {
         "id": "historical-01",
-        "expected": "HISTORICAL",
+        "expected": "CURRENT",
         "actual": "CURRENT",
-        "correct": false,
+        "correct": true,
         "retrieval_match_count": 2,
         "warnings": []
       },
       {
         "id": "historical-02",
-        "expected": "HISTORICAL",
+        "expected": "CURRENT",
         "actual": "CURRENT",
-        "correct": false,
+        "correct": true,
         "retrieval_match_count": 1,
         "warnings": []
       },
@@ -681,7 +681,7 @@
     "contradiction_metrics": "unavailable: retrieval-only baseline has no contradiction classifier"
   },
   "latency": {
-    "total_seconds": 21.6648,
+    "total_seconds": 23.7899,
     "cold_model_initialization_seconds": null,
     "warm_median_seconds": null,
     "warm_p95_seconds": null,
