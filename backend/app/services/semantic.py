@@ -2,6 +2,7 @@ from __future__ import annotations
 import hashlib
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 import numpy as np
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -26,7 +27,12 @@ class EmbeddingService:
    with self._lock:
     if self._model is None:
      from sentence_transformers import SentenceTransformer
-     self._model=SentenceTransformer(self.model_name,device="cpu",trust_remote_code=False,cache_folder=self.cache_folder,local_files_only=self.local_files_only)
+     cache_root = Path(self.cache_folder)
+     # The project cache follows the Hugging Face layout used by the NLI adapter.
+     # Accepting the configured root and selecting its hub directory keeps callers
+     # backwards-compatible while allowing SentenceTransformer to find snapshots.
+     cache_folder = cache_root / "hub" if (cache_root / "hub").is_dir() else cache_root
+     self._model=SentenceTransformer(self.model_name,device="cpu",trust_remote_code=False,cache_folder=str(cache_folder),local_files_only=self.local_files_only)
   return self._model
  def embed(self,text:str)->list[float]:
   vector=np.asarray(self._load().encode(text,normalize_embeddings=True),dtype=float)
