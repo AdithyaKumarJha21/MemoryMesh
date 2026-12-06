@@ -43,6 +43,9 @@ migration_review/
 migration_review.zip
 backend/alembic/MemoryMesh_migration_repair/
 tatus --short
+qa_browser.mjs
+qa_console.mjs
+qa/screenshots/
 
 # OS and editors
 .DS_Store
