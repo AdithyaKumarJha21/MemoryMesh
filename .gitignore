@@ -5,6 +5,7 @@ __pycache__/
 *.so
 .pytest_cache/
 .pytest_tmp/
+.pytest_*/
 .mypy_cache/
 .ruff_cache/
 coverage.xml
@@ -36,6 +37,12 @@ tmp/
 temp/
 model_cache/
 /downloaded_models/
+
+# External review archives and accidental terminal output
+migration_review/
+migration_review.zip
+backend/alembic/MemoryMesh_migration_repair/
+tatus --short
 
 # OS and editors
 .DS_Store

@@ -1,5 +1,27 @@
 # MemoryMesh
 
+> **Conflict-aware long-term memory for AI agents — memory that understands change.**
+
+MemoryMesh addresses SNH-AI-03 (SpectoV National Hackathon SNH'26) by preserving claims, provenance, temporal validity, conflicts, and resolution decisions instead of silently overwriting changing knowledge.
+
+## Submission snapshot
+
+The final MVP includes a FastAPI/SQLite backend, seven transactional resolution handlers, and a React/TypeScript operator console with nine views. A checked-in synthetic evaluation fixture contains 61 labeled cases; run `\.venv\Scripts\python.exe scripts\evaluate_memorymesh.py` to regenerate the measured report at [evaluation/results.json](evaluation/results.json). The fixture is synthetic and is not an independently collected benchmark.
+
+```mermaid
+flowchart LR
+  UI[React dashboard] --> API[FastAPI API]
+  API --> ING[Ingestion + candidate retrieval]
+  ING --> INT[Contradiction + temporal reasoning]
+  INT --> PLAN[Resolution planner]
+  PLAN --> PROP[Durable proposal + trusted review]
+  PROP --> EXEC[Transactional executor]
+  EXEC --> DB[(SQLite authoritative store)]
+  DB --> PROV[Provenance / graph / timeline / retrieval]
+```
+
+Key differentiators are explicit half-open validity intervals, unknown-vs-unbounded boundary handling, safe deferral, durable proposal fingerprints, evidence-preserving relationships, and explainable local review. The local review token is a single-user prototype trust boundary, not production authentication or complete multi-tenant isolation.
+
 ## Final MVP backend
 
 The backend exposes a usable local API under `/api/v1` for ingestion, contextual retrieval, provenance/history, conflicts, graph, timeline, sources, dashboard statistics, and trusted local review. The React/TypeScript frontend is an interactive local operator console with Overview, Ingest Memory, Memory Explorer, Conflict Center, Knowledge Graph, Timeline, Query Playground, Sources, and Evaluation views. Initialize an isolated synthetic demo with `python scripts/seed_demo.py`; start the backend with `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`, then start the frontend with `Set-Location frontend; npm.cmd run dev`. See `docs/FRONTEND_API_CONTRACT.md` for request/response examples.
@@ -48,7 +70,7 @@ The proposed architecture is a Python/FastAPI modular monolith with SQLite as th
 
 ## Current status
 
-**Batch 03 persistence foundation is implemented.** SQLite migrations, SQLAlchemy records, repositories, and persistence tests are available. Ingestion, AI reasoning, automatic lifecycle decisions, graph traversal, and memory-management APIs remain unimplemented. NLI weight validation remains pending.
+**Current status:** The backend MVP, persisted resolution pipeline, reproducible demo, frontend console, and synthetic evaluation report are implemented and validated. Optional model artifacts are loaded lazily; unavailable models are reported and conservative review/defer behavior remains available.
 
 The current MVP includes the persisted ingestion-to-resolution pipeline and the complete frontend console. The demo UI is intentionally local and transparent: it shows degraded model/readiness state, proposal and review boundaries, provenance, temporal intervals, and persisted outcomes without pretending that local review is production authentication or that all tenants are isolated.
 
@@ -84,7 +106,12 @@ Run checks:
 .\.venv\Scripts\python.exe scripts\check_database.py
 .\.venv\Scripts\python.exe scripts\check_models.py
 Set-Location frontend; npm.cmd run typecheck; npm.cmd run build
+.\.venv\Scripts\python.exe scripts\evaluate_memorymesh.py
 ```
+
+For a reproducible Windows demo, run `.\run_demo.ps1`; it initializes only the dedicated `data/demo_memorymesh.db` when absent, starts both processes, and prints the application URLs. The manual walkthrough is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md), and the concise hackathon submission is in [SUBMISSION.md](SUBMISSION.md).
+
+The optional embedding and NLI models are pretrained third-party artifacts loaded from the configured local cache. Strict offline mode is supported; missing artifacts do not fabricate scores and may produce safe deferral. See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) for the observed environment and [docs/FRONTEND_API_CONTRACT.md](docs/FRONTEND_API_CONTRACT.md) for API details.
 
 The model diagnostic is opt-in and loads/downloads model artifacts into the configured Hugging Face cache; it is not part of automated tests. Read [PROJECT_SPEC.md](docs/PROJECT_SPEC.md), [ENVIRONMENT.md](docs/ENVIRONMENT.md), and [TASKS.md](docs/TASKS.md) for scope and current limitations.
 

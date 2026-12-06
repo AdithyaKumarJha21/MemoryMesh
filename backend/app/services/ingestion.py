@@ -21,6 +21,13 @@ def parse_date(value: str) -> datetime:
     try: return datetime.fromisoformat(value).replace(tzinfo=UTC)
     except ValueError: return datetime.strptime(value, "%B %d, %Y").replace(tzinfo=UTC)
 
+def normalize_datetime(value: datetime | str | None) -> datetime | None:
+    if value is None or isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        return parse_date(value)
+    raise TypeError("structured validity boundaries must be datetimes or ISO date strings")
+
 class RuleBasedFactExtractor:
     def preview(self, statement: str, context_hint: dict | None = None) -> ExtractedFact:
         result = ExtractedFact(statement=statement)
@@ -46,7 +53,7 @@ class IngestionService:
     def ingest(self, statement: str, source_name: str, *, context: dict | None=None, idempotency_key: str | None=None, workspace_id: str="default", structured: dict | None=None) -> tuple[Memory | None, bool, ExtractedFact]:
         fact=self.preview(statement, context)
         if structured:
-            fact=ExtractedFact(statement=statement,entity_name=structured["entity_name"].strip(),entity_type=structured.get("entity_type","system"),predicate=structured["predicate"].strip(),object_value=str(structured["object_value"]),context=structured.get("context",{}),valid_from=structured.get("valid_from"),valid_until=structured.get("valid_until"),intent=structured.get("intent", "ASSERTION"),quality="COMPLETE",requires_review=False)
+            fact=ExtractedFact(statement=statement,entity_name=structured["entity_name"].strip(),entity_type=structured.get("entity_type","system"),predicate=structured["predicate"].strip(),object_value=str(structured["object_value"]),context=structured.get("context",{}),valid_from=normalize_datetime(structured.get("valid_from")),valid_until=normalize_datetime(structured.get("valid_until")),intent=structured.get("intent", "ASSERTION"),quality="COMPLETE",requires_review=False)
         payload_hash=sha256(repr((statement,source_name,workspace_id,fact.entity_name,fact.predicate,fact.object_value,sorted(fact.context.items()),fact.valid_from,fact.valid_until,(structured or {}).get("valid_from_boundary"),(structured or {}).get("valid_until_boundary"))).encode()).hexdigest()
         if idempotency_key:
             request=self.session.scalar(select(IngestionRequest).where(IngestionRequest.workspace_id==workspace_id,IngestionRequest.idempotency_key==idempotency_key))

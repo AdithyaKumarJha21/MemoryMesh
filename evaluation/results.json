@@ -1,0 +1,697 @@
+{
+  "status": "completed",
+  "evaluation_timestamp": "2026-12-06T08:44:56.166650+00:00",
+  "dataset": {
+    "type": "synthetic enterprise IT contradiction and temporal fixture",
+    "version": "1.0",
+    "total_cases": 61,
+    "contradiction_cases": 50,
+    "temporal_cases": 11,
+    "synthetic": true
+  },
+  "model_identifiers": {
+    "contradiction": "structured-rules-plus-optional-local-nli",
+    "retrieval": "MemoryMesh RetrievalService",
+    "baseline": "token-overlap retrieval"
+  },
+  "contradiction": {
+    "metrics": {
+      "count": 50,
+      "true_positives": 13,
+      "true_negatives": 37,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0
+    },
+    "availability": {
+      "nli_unavailable_cases": 0
+    },
+    "classification_rows": [
+      {
+        "id": "eq-01",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-02",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-03",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-04",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-05",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-06",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-07",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "eq-08",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "contra-01",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-02",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-03",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-04",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-05",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-06",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-07",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "contra-08",
+        "expected": "CONTRADICTION",
+        "actual": "CONTRADICTION",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "SINGLE_VALUE_DIFFERENCE"
+        ]
+      },
+      {
+        "id": "context-01",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "context-02",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "context-03",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "context-04",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "context-05",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "context-06",
+        "expected": "CONTEXT_COMPATIBLE",
+        "actual": "CONTEXT_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_CONTEXT"
+        ]
+      },
+      {
+        "id": "multi-01",
+        "expected": "MULTI_VALUE_COMPATIBLE",
+        "actual": "MULTI_VALUE_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MULTI_VALUED_PROPERTY"
+        ]
+      },
+      {
+        "id": "multi-02",
+        "expected": "MULTI_VALUE_COMPATIBLE",
+        "actual": "MULTI_VALUE_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MULTI_VALUED_PROPERTY"
+        ]
+      },
+      {
+        "id": "multi-03",
+        "expected": "MULTI_VALUE_COMPATIBLE",
+        "actual": "MULTI_VALUE_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MULTI_VALUED_PROPERTY"
+        ]
+      },
+      {
+        "id": "multi-04",
+        "expected": "MULTI_VALUE_COMPATIBLE",
+        "actual": "MULTI_VALUE_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MULTI_VALUED_PROPERTY"
+        ]
+      },
+      {
+        "id": "multi-05",
+        "expected": "MULTI_VALUE_COMPATIBLE",
+        "actual": "MULTI_VALUE_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MULTI_VALUED_PROPERTY"
+        ]
+      },
+      {
+        "id": "time-01",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "time-02",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "time-03",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "time-04",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "time-05",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "time-06",
+        "expected": "TEMPORALLY_COMPATIBLE",
+        "actual": "TEMPORALLY_COMPATIBLE",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DISJOINT_INTERVAL"
+        ]
+      },
+      {
+        "id": "unrelated-01",
+        "expected": "UNRELATED",
+        "actual": "UNRELATED",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "INDEPENDENT_PROPERTY"
+        ]
+      },
+      {
+        "id": "unrelated-02",
+        "expected": "UNRELATED",
+        "actual": "UNRELATED",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DIFFERENT_ENTITY"
+        ]
+      },
+      {
+        "id": "unrelated-03",
+        "expected": "UNRELATED",
+        "actual": "UNRELATED",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "INDEPENDENT_PROPERTY"
+        ]
+      },
+      {
+        "id": "unrelated-04",
+        "expected": "UNRELATED",
+        "actual": "UNRELATED",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "DIFFERENT_ENTITY"
+        ]
+      },
+      {
+        "id": "uncertain-01",
+        "expected": "UNCERTAIN",
+        "actual": "UNCERTAIN",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "UNKNOWN_PROPERTY_SEMANTICS"
+        ]
+      },
+      {
+        "id": "uncertain-02",
+        "expected": "UNCERTAIN",
+        "actual": "UNCERTAIN",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "UNKNOWN_PROPERTY_SEMANTICS"
+        ]
+      },
+      {
+        "id": "uncertain-03",
+        "expected": "UNCERTAIN",
+        "actual": "UNCERTAIN",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "UNKNOWN_PROPERTY_SEMANTICS"
+        ]
+      },
+      {
+        "id": "uncertain-04",
+        "expected": "UNCERTAIN",
+        "actual": "UNCERTAIN",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "UNKNOWN_PROPERTY_SEMANTICS"
+        ]
+      },
+      {
+        "id": "uncertain-05",
+        "expected": "UNCERTAIN",
+        "actual": "UNCERTAIN",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "UNKNOWN_PROPERTY_SEMANTICS"
+        ]
+      },
+      {
+        "id": "unknown-01",
+        "expected": "POTENTIAL_CONFLICT",
+        "actual": "POTENTIAL_CONFLICT",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "INCOMPLETE_CONTEXT_OR_TIME"
+        ]
+      },
+      {
+        "id": "unknown-02",
+        "expected": "POTENTIAL_CONFLICT",
+        "actual": "POTENTIAL_CONFLICT",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "INCOMPLETE_CONTEXT_OR_TIME"
+        ]
+      },
+      {
+        "id": "unknown-03",
+        "expected": "POTENTIAL_CONFLICT",
+        "actual": "POTENTIAL_CONFLICT",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "INCOMPLETE_CONTEXT_OR_TIME"
+        ]
+      },
+      {
+        "id": "unknown-04",
+        "expected": "POTENTIAL_CONFLICT",
+        "actual": "POTENTIAL_CONFLICT",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "INCOMPLETE_CONTEXT_OR_TIME"
+        ]
+      },
+      {
+        "id": "unknown-05",
+        "expected": "POTENTIAL_CONFLICT",
+        "actual": "POTENTIAL_CONFLICT",
+        "correct": true,
+        "requires_review": true,
+        "reason_codes": [
+          "INCOMPLETE_CONTEXT_OR_TIME"
+        ]
+      },
+      {
+        "id": "duplicate-01",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "duplicate-02",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      },
+      {
+        "id": "duplicate-03",
+        "expected": "EQUIVALENT",
+        "actual": "EQUIVALENT",
+        "correct": true,
+        "requires_review": false,
+        "reason_codes": [
+          "MATCHING_STRUCTURED_FACT"
+        ]
+      }
+    ]
+  },
+  "temporal_retrieval": {
+    "metrics": {
+      "count": 11,
+      "correct": 9,
+      "accuracy": 0.8182,
+      "stale_retrievals": 0
+    },
+    "rows": [
+      {
+        "id": "future-01",
+        "expected": "FUTURE",
+        "actual": "FUTURE",
+        "correct": true,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "future-02",
+        "expected": "FUTURE",
+        "actual": "FUTURE",
+        "correct": true,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "future-03",
+        "expected": "FUTURE",
+        "actual": "FUTURE",
+        "correct": true,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "historical-01",
+        "expected": "HISTORICAL",
+        "actual": "CURRENT",
+        "correct": false,
+        "retrieval_match_count": 2,
+        "warnings": []
+      },
+      {
+        "id": "historical-02",
+        "expected": "HISTORICAL",
+        "actual": "CURRENT",
+        "correct": false,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "boundary-01",
+        "expected": "CURRENT",
+        "actual": "CURRENT",
+        "correct": true,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "boundary-02",
+        "expected": "HISTORICAL",
+        "actual": "HISTORICAL",
+        "correct": true,
+        "retrieval_match_count": 3,
+        "warnings": []
+      },
+      {
+        "id": "boundary-03",
+        "expected": "FUTURE",
+        "actual": "FUTURE",
+        "correct": true,
+        "retrieval_match_count": 1,
+        "warnings": []
+      },
+      {
+        "id": "ambiguous-01",
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN",
+        "correct": true,
+        "retrieval_match_count": 0,
+        "warnings": []
+      },
+      {
+        "id": "ambiguous-02",
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN",
+        "correct": true,
+        "retrieval_match_count": 0,
+        "warnings": []
+      },
+      {
+        "id": "ambiguous-03",
+        "expected": "UNKNOWN",
+        "actual": "UNKNOWN",
+        "correct": true,
+        "retrieval_match_count": 0,
+        "warnings": []
+      }
+    ]
+  },
+  "resolution": {
+    "cases": 7,
+    "correct_proposed_actions": 7,
+    "rows": [
+      {
+        "expected": "INSERT_NEW",
+        "actual": "INSERT_NEW",
+        "correct": true
+      },
+      {
+        "expected": "COEXIST",
+        "actual": "COEXIST",
+        "correct": true
+      },
+      {
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "correct": true
+      },
+      {
+        "expected": "DEFER_FOR_REVIEW",
+        "actual": "DEFER_FOR_REVIEW",
+        "correct": true
+      },
+      {
+        "expected": "REPLACE",
+        "actual": "REPLACE",
+        "correct": true
+      },
+      {
+        "expected": "MODIFY",
+        "actual": "MODIFY",
+        "correct": true
+      },
+      {
+        "expected": "MERGE_DUPLICATE",
+        "actual": "MERGE_DUPLICATE",
+        "correct": true
+      }
+    ],
+    "unauthorized_mutations": 0,
+    "note": "Planner-only synthetic smoke; lifecycle execution is covered by the transactional executor regression suite."
+  },
+  "baseline": {
+    "name": "token-overlap retrieval",
+    "current_retrieval_accuracy": null,
+    "historical_retrieval_accuracy": null,
+    "stale_retrieval_rate": null,
+    "contradiction_metrics": "unavailable: retrieval-only baseline has no contradiction classifier"
+  },
+  "latency": {
+    "total_seconds": 21.6648,
+    "cold_model_initialization_seconds": null,
+    "warm_median_seconds": null,
+    "warm_p95_seconds": null,
+    "hardware": "not collected"
+  },
+  "methodology": "Expected labels were authored independently in the checked-in synthetic fixture. Binary contradiction metrics treat CONTRADICTION and POTENTIAL_CONFLICT as positive; all other classifications are negative. Unavailable NLI cases are reported, not silently removed.",
+  "limitations": [
+    "Synthetic data is not an independently collected benchmark.",
+    "Optional NLI weights may be unavailable or offline.",
+    "No hardware performance claims are made.",
+    "The baseline is retrieval-only and cannot produce contradiction metrics."
+  ]
+}

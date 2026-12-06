@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import json
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from sqlalchemy import select
@@ -129,4 +131,10 @@ def source_detail(source_id: str, session: Session = Depends(get_session)):
 
 @router.get("/evaluation/results")
 def evaluation_results():
-    return {"status": "not_run", "message": "No labeled evaluation fixture or benchmark results are currently stored."}
+    report = Path(__file__).resolve().parents[4] / "evaluation" / "results.json"
+    if not report.exists():
+        return {"status": "not_run", "message": "Run scripts/evaluate_memorymesh.py to generate the checked-in synthetic evaluation report."}
+    try:
+        return json.loads(report.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"status": "unavailable", "message": "The evaluation report could not be read."}

@@ -53,7 +53,10 @@ def test_mvp_routes_return_real_persisted_data(client):
     assert timeline.status_code == 200 and timeline.json()["memory_ids"]
     assert client.get("/api/v1/conflicts").json()["items"][0]["status"] == "RESOLVED"
     assert client.get("/api/v1/sources/source").json()["declared_reliability"] == .7
-    assert client.get("/api/v1/evaluation/results").json()["status"] == "not_run"
+    evaluation = client.get("/api/v1/evaluation/results").json()
+    assert evaluation["status"] == "completed"
+    assert evaluation["dataset"]["synthetic"] is True
+    assert evaluation["dataset"]["total_cases"] >= 60
 
 
 def test_contextual_query_uses_half_open_boundary(client):
@@ -69,3 +72,28 @@ def test_ingestion_endpoint_does_not_impersonate_verified_source(client):
     assert response.status_code == 200
     blocked = client.post("/api/v1/memories", json={"statement": "unstructured claim requiring review", "source_name": "DEMO_VERIFIED_RECORD", "idempotency_key": "api-2"})
     assert blocked.status_code == 403
+
+
+def test_structured_ingestion_normalizes_json_timestamps(client):
+    response = client.post(
+        "/api/v1/memories",
+        headers={"X-Local-Demo-Token": "local-test"},
+        json={
+            "statement": "Server B uses Python 3.12 in production",
+            "source_name": "DEMO_VERIFIED_RECORD",
+            "workspace_id": "default",
+            "idempotency_key": "api-structured-date",
+            "structured": {
+                "entity_name": "Server B",
+                "entity_type": "system",
+                "predicate": "runtime_version",
+                "object_value": "Python 3.12",
+                "context": {"environment": "production"},
+                "valid_from": "2026-06-01T00:00:00Z",
+                "valid_from_boundary": "KNOWN",
+                "valid_until_boundary": "UNBOUNDED",
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["incoming_memory_id"]
