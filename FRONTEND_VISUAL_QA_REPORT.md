@@ -42,4 +42,28 @@ The prior CDP pass covered Overview, Ingest Memory, Memory Explorer, Conflict Ce
 
 ## Remaining limitations
 
-The local review credential is intentionally an internal single-user boundary, not full authentication. The browser review fixture was stale and therefore safely deferred by precondition validation; a fresh supported proposal should be created for a committed-review rehearsal. Mobile navigation remains usable but tall. No backend code changed in this task, so the existing backend regression result (105 passed, 58 warnings) remains applicable.
+The local review credential is intentionally an internal single-user boundary, not full authentication. Mobile navigation remains usable but tall. No backend code changed in this task, so the existing backend regression result (105 passed, 58 warnings) remains applicable.
+
+## Final browser acceptance checklist
+
+| Interaction | Result |
+|---|---|
+| Nine-page revisit | PASS — all nine pages loaded through CDP |
+| Structured ingestion with effective date | PASS — real loading state and `DEFER_FOR_REVIEW` result |
+| Fresh proposal visible in Conflict Center | PASS |
+| Wrong review credential | PASS — refused with 403 |
+| Correct review credential | PASS — fresh `REJECT` proposal returned `APPLIED` |
+| Persisted lifecycle state | PASS — `qa-review-second` is `REJECTED` in the QA database |
+| Graph zoom in/out | PASS |
+| Graph mouse-wheel zoom | PASS |
+| Graph fit-to-view/reset | PASS |
+| Graph drag-pan | PASS — transform changed to `translate(50 25)` |
+| Query presets: current, historical, boundary, future | PASS — each produced rendered retrieval text |
+| Empty ingestion | PASS — no request was submitted and form remained usable |
+| Visible controls/forms inventory | PASS — buttons and inputs/selects enumerated on all nine pages |
+| Console errors | PASS — 0 observed |
+| HTTP/network errors | PASS — 0 responses >= 400 during the monitored page sweep |
+
+The fresh authorized browser review now displays `Decision committed`, `REJECT → REJECT`, `APPLIED`, and `APPROVED`. The frontend review card was corrected to map the executor response into the selected proposal’s action fields. Typecheck and production build were rerun successfully after this correction.
+
+Final screenshots: `qa/screenshots/accept-structured-ingestion.png`, `qa/screenshots/accept-authorized-review.png`, `qa/screenshots/accept-graph-final.png`, `qa/screenshots/accept-query-presets.png`, plus the nine `accept-*.png` page captures.
