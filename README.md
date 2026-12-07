@@ -316,7 +316,7 @@ MemoryMesh provides a React and TypeScript operator console with nine functional
 
 ### Overview Dashboard
 
-![MemoryMesh Overview](assets/overview.png)
+![MemoryMesh Overview](Screenshot 2026-12-06 234059.png)
 
 The main dashboard displays stored memories, active knowledge, open conflicts, sources, and system readiness.
 
